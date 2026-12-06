@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>超級勸學：質變工坊、借物奇境、積累山海、恆心試煉與專一迷宮</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper-bg: #F6F1E3;
+      --paper-dark: #EAE0C8;
+      --ink-black: #1C1917;
+      --vermilion: #B91C1C;
+      --indigo-dye: #1E3A8A;
+      --gold-accent: #D97706;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1C1917;
+      font-family: 'Noto Sans TC', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .font-serif-tc { font-family: 'Noto Serif TC', serif; }
+    .paper-bg {
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(rgba(120, 113, 108, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(180, 83, 9, 0.05) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+    .game-btn {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      box-shadow: 0 4px 0 rgba(28, 25, 23, 0.38);
+    }
+    .game-btn:active, .game-btn.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(28, 25, 23, 0.38);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(28, 25, 23, 0.06); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.45); border-radius: 9999px; }
+    @keyframes bannerSlideIn {
+      0% { opacity: 0; transform: translate(-50%, -18px) scale(0.95); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .banner-pop { animation: bannerSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  </style>
+</head>
+<body class="text-stone-900">
+  <div id="appShell" class="w-full h-full flex flex-col overflow-hidden bg-sky-200 relative">
+
+    <!-- 頂部懸浮水晶導覽（對齊 nintendo_overworld 主頁風格） -->
+    <header class="fixed top-0 left-0 right-0 z-30 pointer-events-none px-3 sm:px-6 pt-3 flex items-center justify-between gap-2">
+      <div class="pointer-events-auto flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border-2 border-white shadow-lg min-w-0">
+        <button id="btnSecretTeacherSeal" type="button" title="超級勸學" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-amber-500 text-white font-black text-sm flex items-center justify-center shadow shrink-0 cursor-pointer active:scale-95 transition">
+          勸
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-black text-xs sm:text-sm tracking-wide text-slate-900 truncate">SUPER 勸學</h1>
+            <span class="hidden md:inline text-slate-300">•</span>
+            <p id="headerSubtitle" class="hidden md:block text-xs text-sky-700 font-bold truncate">DSE《勸學》奇幻冒險</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pointer-events-auto flex items-center gap-2 shrink-0">
+        <button id="btnOpenPassage" type="button" title="閱讀本關原文與字詞註釋" class="hidden px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-emerald-50 text-emerald-800 border-2 border-white shadow-lg font-black text-xs sm:text-sm transition hover:scale-105 cursor-pointer">
+          📖 <span class="hidden sm:inline">原文</span>
+        </button>
+        <button id="btnToggleMute" type="button" title="開關音效" class="px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-sky-900 border-2 border-white shadow-lg font-black text-xs sm:text-sm transition hover:scale-105 cursor-pointer">
+          🔊 <span class="hidden sm:inline">音效</span>
+        </button>
+        <button id="btnBackMap" class="hidden px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-sky-900 border-2 border-white shadow-lg font-black text-xs sm:text-sm transition hover:scale-105 cursor-pointer">
+          🗺️ 地圖
+        </button>
+        <button id="btnOpenCompendium" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-amber-950 border-2 border-white shadow-lg font-black text-xs sm:text-sm flex items-center gap-1.5 transition hover:scale-105 cursor-pointer">
+          <span>✨</span>
+          <span class="hidden sm:inline">靈物閃咭圖鑑</span>
+          <span class="sm:hidden">圖鑑</span>
+          <span id="compendiumBadge" class="bg-white text-amber-900 text-[11px] font-black px-2 py-0.5 rounded-full">0/20</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主畫面一：五大世界地圖總覽 -->
+    <main id="worldMapView" class="flex-1 paper-bg overflow-y-auto custom-scroll p-4 sm:p-6 lg:p-8">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <div class="bg-stone-900 text-amber-50 rounded-3xl p-5 sm:p-7 border-2 border-amber-500/60 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black px-3 py-1 rounded-full">
+              <span>🎓 香港中學文憑試 DSE 指定文言經典</span>
+              <span>•</span>
+              <span>荀子《勸學》（全五關開放）</span>
+            </div>
+            <h2 class="font-serif-tc text-2xl sm:text-3xl font-black text-amber-100">君子曰：學不可以已。</h2>
+            <p class="text-xs sm:text-sm text-stone-300 max-w-2xl leading-relaxed">
+              化身素心小書生闖蕩五大水墨秘境！從質變工坊、借物奇境、積累山海，到「駑馬十駕・金石可鏤」恆心試煉與「蚓蚓專一 vs 螃蟹浮躁」迷宮，收服全套 <strong class="text-amber-300">20 隻《勸學》比喻靈物</strong>！
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="startWorld(1)" class="game-btn bg-indigo-700 hover:bg-indigo-600 text-white font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-indigo-300/50">▶ W1 質變</button>
+            <button onclick="startWorld(2)" class="game-btn bg-teal-700 hover:bg-teal-600 text-white font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-teal-300/50">▶ W2 借物</button>
+            <button onclick="startWorld(3)" class="game-btn bg-amber-700 hover:bg-amber-600 text-white font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-amber-300/50">▶ W3 積累</button>
+            <button onclick="startWorld(4)" class="game-btn bg-orange-700 hover:bg-orange-600 text-white font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-orange-300/50">▶ W4 恆心</button>
+            <button onclick="startWorld(5)" class="game-btn bg-rose-700 hover:bg-rose-600 text-white font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-rose-300/50">▶ W5 專一</button>
+          </div>
+        </div>
+
+        <div id="worldGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      </div>
+    </main>
+
+    <!-- 主畫面二：全螢幕任天堂奇幻橫向解謎舞台 -->
+    <section id="gameView" class="hidden flex-1 flex flex-col overflow-hidden relative">
+      <div id="inGameHud" class="hidden pointer-events-none absolute top-[58px] sm:top-[62px] left-3 right-3 sm:left-6 sm:right-6 z-20 flex flex-wrap items-center justify-between gap-2">
+        <div class="pointer-events-auto flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md border-2 border-white shadow-md max-w-full">
+          <span id="zoneBadge" class="shrink-0 bg-gradient-to-r from-sky-500 to-blue-600 text-white font-black text-xs px-2.5 py-0.5 rounded-full shadow-sm">Zone 1</span>
+          <p id="objectiveBanner" class="text-xs text-slate-800 font-bold leading-snug">探索奇幻秘境並解鎖比喻靈物！</p>
+        </div>
+
+        <div class="pointer-events-auto flex items-center gap-1.5 flex-wrap">
+          <div id="abilityTray" class="flex items-center gap-1.5"></div>
+          <span id="heldItemPill" class="bg-white/92 backdrop-blur-md border-2 border-white text-slate-700 text-xs font-bold px-2.5 py-0.5 rounded-full shadow-md">雙手空空</span>
+          <span id="timerPill" class="bg-sky-100/95 border-2 border-white text-sky-900 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md font-mono flex items-center gap-1 transition-colors">
+            <span>⏱️</span><span id="hudTimerText">00:00.0</span><span id="hudPenaltyPing" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black">+8s</span>
+          </span>
+          <span id="slipPill" class="bg-amber-100/95 border-2 border-white text-amber-900 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md transition-colors">
+            🎋 <span id="slipCountText">0 / 3 必集</span>
+          </span>
+          <button id="btnResetZone" class="bg-white/95 hover:bg-sky-50 text-slate-700 border-2 border-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow-md transition cursor-pointer">
+            ↺ 重置
+          </button>
+          <button id="btnToggleTouchPad" class="bg-white/95 hover:bg-sky-50 text-sky-700 border-2 border-white text-xs font-bold px-2.5 py-0.5 rounded-full shadow-md transition cursor-pointer">
+            🎮
+          </button>
+        </div>
+      </div>
+
+      <div id="canvasWrapper" class="flex-1 relative overflow-hidden bg-[#BAE6FD]">
+        <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+
+        <div id="unlockBanner" class="hidden absolute top-28 left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-md text-slate-900 border-4 border-amber-400 rounded-3xl px-5 py-3 shadow-2xl flex items-center gap-3 max-w-[92vw]">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-b from-amber-400 to-amber-500 text-amber-950 font-black text-lg flex items-center justify-center shrink-0 border-2 border-white shadow">悟</div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-black text-amber-700 tracking-wider">✨ 收服靈物閃咭！</div>
+            <div id="unlockBannerName" class="font-black text-base sm:text-lg text-slate-900 truncate">#1 靈物</div>
+            <div id="unlockBannerQuote" class="text-xs text-slate-600 font-bold truncate">原文</div>
+          </div>
+        </div>
+
+        <div id="gameSubtitleBar" class="hidden absolute bottom-14 left-1/2 -translate-x-1/2 z-20 bg-white/95 backdrop-blur-md border-2 border-white rounded-full px-5 py-2 shadow-xl max-w-[88vw] text-center pointer-events-none">
+          <span id="gameSubtitleText" class="font-serif-tc font-black text-sm sm:text-base text-slate-800"></span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-3 absolute bottom-3 right-4 bg-white/90 text-slate-700 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs border-2 border-white shadow-md pointer-events-none">
+          <span><strong>← → / A D</strong> 移動</span>
+          <span>•</span>
+          <span><strong>Space / W</strong> 跳躍</span>
+          <span>•</span>
+          <span><strong>E / Z</strong> 互動</span>
+        </div>
+      </div>
+
+      <div id="touchPad" class="hidden shrink-0 bg-white/95 border-t-2 border-white px-4 py-2 flex items-center justify-between gap-3 z-20 shadow-lg">
+        <div class="flex items-center gap-2.5">
+          <button id="ctrlLeft" class="nintendo-pill-btn btn-sky w-14 h-11 text-xl">◀</button>
+          <button id="ctrlRight" class="nintendo-pill-btn btn-sky w-14 h-11 text-xl">▶</button>
+        </div>
+        <div id="touchHeldLabel" class="text-xs text-slate-700 font-bold text-center truncate px-2">按 [E/Z] 互動</div>
+        <div class="flex items-center gap-2.5">
+          <button id="ctrlAction" class="nintendo-pill-btn btn-gold px-4 h-11 text-sm">互動</button>
+          <button id="ctrlJump" class="nintendo-pill-btn btn-sky px-5 h-11 text-sm">跳躍</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="toastBox" class="hidden fixed bottom-12 left-1/2 -translate-x-1/2 z-50 bg-white/95 backdrop-blur-md text-slate-900 border-4 border-amber-400 rounded-3xl px-5 py-3 shadow-2xl max-w-[90vw] text-center">
+      <div id="toastTitle" class="font-black text-sm sm:text-base text-amber-800">提示</div>
+      <div id="toastBody" class="text-xs sm:text-sm text-slate-600 font-bold mt-0.5">內容</div>
+    </div>
+
+    <footer class="hidden">
+      <span id="footerWorldLabel"></span>
+      <span id="footerStudentHint"></span>
+    </footer>
+
+    <div class="fixed bottom-3 left-4 z-30 pointer-events-none">
+      <button id="btnToggleTeacher" class="hidden pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-sky-900 border-2 border-white shadow-lg font-black text-xs cursor-pointer">
+        🎓 教師示範模式 ▴
+      </button>
+    </div>
+
+    <div id="teacherPanel" class="hidden fixed bottom-12 left-4 right-4 z-30 rounded-3xl bg-white/95 backdrop-blur-md text-slate-800 px-4 sm:px-6 py-3 border-4 border-sky-300 shadow-2xl flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="font-black text-sky-900">🎓 教師示範快速傳送：</span>
+        <div id="teacherZoneButtons" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnUnlockAll" class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-amber-950 font-black shadow-sm cursor-pointer">✨ 一鍵開晒 20 靈物圖鑑</button>
+        <button id="btnResetProgress" class="px-3.5 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-bold shadow-sm cursor-pointer">重置進度</button>
+        <button id="btnCloseTeacher" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕ 收起</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗一：20 靈物比喻圖鑑（對齊任天堂大地圖明亮風格） -->
+  <div id="compendiumModal" class="hidden fixed inset-0 z-50 bg-sky-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-5xl h-[88vh] rounded-3xl bg-gradient-to-b from-sky-100 via-white to-sky-50 border-4 border-white shadow-2xl flex flex-col overflow-hidden">
+      <div class="shrink-0 bg-gradient-to-r from-indigo-600 via-sky-500 to-teal-500 text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b-4 border-white">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">✨</span>
+          <div>
+            <h2 class="text-lg sm:text-2xl font-black tracking-wide drop-shadow">《勸學》二十靈物閃咭圖鑑</h2>
+            <p class="text-xs text-sky-100 font-bold">收服關卡靈物，解鎖奇幻插畫、喻體本體與 DSE 考點精析（可用 ← → 鍵翻頁）</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="modalProgressPill" class="bg-amber-300 text-amber-950 border-2 border-white font-black text-xs sm:text-sm px-3 py-1 rounded-full shadow">已收服 0 / 20</span>
+          <button id="btnCloseCompendium" class="w-10 h-10 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-black text-lg border-2 border-white shadow-md cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="shrink-0 bg-sky-50/90 text-slate-700 px-4 py-2.5 space-y-2 text-xs border-b-2 border-sky-200">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-black text-sky-900">篇章：</span>
+          <button data-wf="all" class="wf-btn px-3 py-1 rounded-full font-black bg-amber-400 text-amber-950 border-2 border-white shadow cursor-pointer">全部 (20)</button>
+          <button data-wf="1" class="wf-btn px-3 py-1 rounded-full font-bold bg-white text-slate-700 border border-sky-200 hover:bg-sky-100 cursor-pointer">W1 質變 (1-5)</button>
+          <button data-wf="2" class="wf-btn px-3 py-1 rounded-full font-bold bg-white text-slate-700 border border-sky-200 hover:bg-sky-100 cursor-pointer">W2 借物 (6-11)</button>
+          <button data-wf="3" class="wf-btn px-3 py-1 rounded-full font-bold bg-white text-slate-700 border border-sky-200 hover:bg-sky-100 cursor-pointer">W3 積累 (12-15)</button>
+          <button data-wf="4" class="wf-btn px-3 py-1 rounded-full font-bold bg-white text-slate-700 border border-sky-200 hover:bg-sky-100 cursor-pointer">W4 恆心 (16-19)</button>
+          <button data-wf="5" class="wf-btn px-3 py-1 rounded-full font-bold bg-white text-slate-700 border border-sky-200 hover:bg-sky-100 cursor-pointer">W5 專一 (20)</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-black text-sky-900">論證：</span>
+          <button data-mf="all" class="mf-btn px-3 py-1 rounded-full font-black bg-sky-500 text-white border-2 border-white shadow cursor-pointer">全部手法</button>
+          <button data-mf="比喻論證" class="mf-btn px-3 py-1 rounded-full font-bold bg-white text-slate-700 border border-sky-200 hover:bg-sky-100 cursor-pointer">比喻論證</button>
+          <button data-mf="類比論證" class="mf-btn px-3 py-1 rounded-full font-bold bg-white text-slate-700 border border-sky-200 hover:bg-sky-100 cursor-pointer">類比論證</button>
+          <button data-mf="正反對比" class="mf-btn px-3 py-1 rounded-full font-bold bg-white text-slate-700 border border-sky-200 hover:bg-sky-100 cursor-pointer">正反對比</button>
+        </div>
+      </div>
+
+      <div class="flex-1 grid grid-cols-1 md:grid-cols-12 overflow-hidden bg-gradient-to-b from-sky-50/60 to-white">
+        <div id="dexListGrid" class="md:col-span-5 overflow-y-auto custom-scroll p-3 sm:p-4 grid grid-cols-2 gap-2.5 border-b md:border-b-0 md:border-r border-sky-200"></div>
+        <div id="dexDetailPanel" class="md:col-span-7 overflow-y-auto custom-scroll p-4 sm:p-6"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗二：World 1–5 任天堂奇幻通關試煉結算 -->
+  <div id="worldClearModal" class="hidden fixed inset-0 z-50 bg-sky-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-3xl max-h-[92vh] rounded-3xl bg-gradient-to-b from-sky-50 via-white to-sky-50 border-4 border-white shadow-2xl flex flex-col overflow-hidden">
+      <div class="shrink-0 px-5 py-3.5 bg-gradient-to-r from-indigo-600 via-sky-500 to-teal-500 text-white border-b-4 border-white flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="clearWorldBadge" class="inline-flex items-center gap-1.5 bg-white/95 text-sky-900 px-3 py-0.5 rounded-full text-xs font-black shadow-sm">
+              <span>🏆</span><span>完美通關！</span>
+            </div>
+            <div id="clearFlawlessBadge" class="hidden inline-flex items-center gap-1 bg-gradient-to-r from-amber-300 to-yellow-200 text-amber-950 border-2 border-white px-3 py-0.5 rounded-full text-xs font-black shadow-sm">
+              <span>🏅</span><span>SSR 聖心無暇・零失誤！</span>
+            </div>
+          </div>
+          <h2 id="clearWorldTitle" class="text-lg sm:text-2xl font-black tracking-wide drop-shadow">知明而行無過矣！</h2>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+          <div class="bg-white/95 text-sky-900 rounded-2xl px-3 py-1.5 text-center shadow-sm border border-white">
+            <div class="text-[10px] font-bold text-slate-500">總耗時（含罰時）</div>
+            <div id="clearTimeStat" class="text-sm sm:text-base font-black leading-tight font-mono">00:00.0</div>
+          </div>
+          <div class="bg-white/95 text-indigo-900 rounded-2xl px-3 py-1.5 text-center shadow-sm border border-white">
+            <div id="clearMetaphorLabel" class="text-[10px] font-bold text-slate-500">收服靈物</div>
+            <div id="clearMetaphorStat" class="text-sm sm:text-base font-black leading-tight">5 / 5</div>
+          </div>
+          <div class="bg-white/95 text-amber-700 rounded-2xl px-3 py-1.5 text-center shadow-sm border border-white">
+            <div class="text-[10px] font-bold text-slate-500">金竹簡</div>
+            <div id="clearSlipStat" class="text-sm sm:text-base font-black leading-tight">0 / 3 🎋</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-3.5">
+        <p id="clearWorldIntro" class="text-xs sm:text-sm font-bold text-slate-600"></p>
+        <div id="clearSummaryBox" class="bg-sky-50/90 text-slate-800 rounded-2xl border-2 border-sky-200 shadow-sm overflow-hidden"></div>
+        <div id="clearQuizBox" class="bg-white rounded-2xl p-4 border-2 border-sky-200 shadow-sm space-y-3"></div>
+        <div id="clearWorldDexBox" class="hidden bg-amber-50/85 text-slate-800 rounded-2xl p-4 space-y-3 border-2 border-amber-300 shadow-sm"></div>
+        <div id="clearLockNotice" class="rounded-2xl bg-amber-50 border-2 border-amber-300 px-4 py-2 text-center text-xs sm:text-sm font-black text-amber-900">
+          🔒 完成「① 古字破印」、「② 論證拆招」及「③ 竹簡拼句」三重終局，即可正式通關並揭曉本關靈物圖鑑！
+        </div>
+      </div>
+
+      <div class="shrink-0 bg-sky-50/95 border-t-2 border-sky-200 px-4 py-3 flex flex-wrap items-center justify-center gap-2.5">
+        <button id="btnClearCheckPassage" type="button" class="nintendo-pill-btn btn-sky px-4 py-2 text-xs sm:text-sm">
+          📖 翻查本關原文
+        </button>
+        <button id="btnClearTeacherSkip" type="button" class="hidden nintendo-pill-btn btn-sky px-4 py-2 text-xs sm:text-sm">
+          🎓 教師免試放行
+        </button>
+        <button id="btnClearNextWorld" class="hidden nintendo-pill-btn btn-gold px-5 py-2.5 text-sm sm:text-base">
+          ▶ 進入下一關！
+        </button>
+        <button id="btnClearOpenCompendium" class="hidden nintendo-pill-btn btn-gold px-4 py-2 text-xs sm:text-sm">
+          📕 靈物圖鑑
+        </button>
+        <button id="btnReplayWorld1" class="nintendo-pill-btn btn-sky px-4 py-2 text-xs sm:text-sm">
+          🔄 重玩本關
+        </button>
+        <button id="btnClearToMap" class="hidden nintendo-pill-btn btn-sky px-4 py-2 text-xs sm:text-sm">
+          🗺️ 返回大地圖
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗二點五：關卡內即時小關卡微試煉（動作後即時反思，防呆鎖定物理） -->
+  <div id="zoneTrialModal" class="hidden fixed inset-0 z-[55] bg-sky-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-xl max-h-[90vh] rounded-3xl bg-gradient-to-b from-sky-50 via-white to-amber-50 border-4 border-white shadow-2xl flex flex-col overflow-hidden">
+      <div class="shrink-0 px-5 py-3.5 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white border-b-4 border-white flex items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div id="zoneTrialBadge" class="inline-flex items-center gap-1.5 bg-white/95 text-amber-900 px-3 py-0.5 rounded-full text-xs font-black shadow-sm">
+            🔍 小關卡試煉
+          </div>
+          <h3 class="text-base sm:text-xl font-black tracking-wide drop-shadow">即學即悟・領會《勸學》比喻之理</h3>
+        </div>
+        <button id="btnZoneTrialPassage" type="button" class="px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-emerald-900 text-xs font-black border-2 border-white shadow-sm cursor-pointer shrink-0">
+          📖 原文提示
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-4">
+        <div id="zoneTrialQuotes" class="flex flex-wrap gap-2"></div>
+        <p id="zoneTrialQuestion" class="text-sm sm:text-base font-black text-slate-900 leading-relaxed"></p>
+        <div id="zoneTrialOptions" class="space-y-2.5"></div>
+        <div id="zoneTrialFeedback" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold leading-relaxed"></div>
+      </div>
+
+      <div id="zoneTrialFooter" class="hidden shrink-0 bg-emerald-50 border-t-2 border-emerald-200 px-5 py-3 flex items-center justify-end">
+        <button id="btnZoneTrialContinue" type="button" class="nintendo-pill-btn btn-gold px-6 py-2.5 text-sm sm:text-base">
+          ▶ 領悟完成，繼續冒險！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗三：寧靜古籍原文閱讀閣（對齊任天堂卡片框＋高可讀行距，置頂 z-[70] 方便於試煉中開啟） -->
+  <div id="passageModal" class="hidden fixed inset-0 z-[70] bg-sky-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-3xl max-h-[88vh] rounded-3xl bg-gradient-to-b from-sky-50 via-white to-emerald-50 border-4 border-white shadow-2xl flex flex-col overflow-hidden">
+      <div class="shrink-0 px-5 py-3.5 bg-gradient-to-r from-teal-500 via-emerald-500 to-sky-500 text-white border-b-4 border-white flex items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-[11px] font-black tracking-widest bg-white/95 text-emerald-900 px-2.5 py-0.5 rounded-full mb-1 shadow-sm">
+            DSE 指定文言經典・《勸學》原文閱讀閣
+          </span>
+          <h2 id="passageTitle" class="text-lg sm:text-2xl font-black drop-shadow">第一段：學習的意義</h2>
+        </div>
+        <button id="btnClosePassage" type="button" class="w-10 h-10 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-black text-lg border-2 border-white shadow-md cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-5 sm:p-6 space-y-4">
+        <p id="passageSubtitle" class="text-xs sm:text-sm font-bold text-slate-500">點擊畫底線字詞即可查閱粵音、詞義與關卡線索</p>
+
+        <div id="passageBody" class="rounded-2xl bg-emerald-50/90 border-2 border-emerald-200 p-5 sm:p-6 font-serif-tc text-lg sm:text-xl font-bold text-slate-900 leading-[2.2] tracking-wide shadow-sm"></div>
+
+        <div id="passageGlossCard" class="rounded-2xl bg-white border-2 border-amber-300 p-4 shadow-sm min-h-[76px] flex flex-col justify-center">
+          <div class="text-xs font-bold text-slate-400">👆 點擊上方原文任何畫底線字詞，即可於此處查閱粵音、DSE 詞義與關卡線索。</div>
+        </div>
+
+        <div class="rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/80 p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-sky-900">📜 白話語譯參考（建議先研讀上方古文與字詞註釋，再行揭曉）</span>
+            <button id="btnToggleTranslation" type="button" class="px-3.5 py-1 rounded-full bg-white hover:bg-sky-100 border-2 border-sky-200 text-sky-900 text-xs font-black shadow-sm cursor-pointer">
+              顯示語譯
+            </button>
+          </div>
+          <p id="passageTranslation" class="hidden text-sm text-slate-700 leading-relaxed pt-1"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模組化引擎與五關卡載入順序 -->
+  <script src="data/metaphors.js?v=20261206i"></script>
+  <script src="data/passages.js?v=20261206i"></script>
+  <script src="data/nintendo_overworld.js?v=20261206q"></script>
+
+  <script src="engine/audio.js?v=20261206e"></script>
+  <script src="engine/physics.js?v=20261206l"></script>
+  <script src="engine/renderer.js?v=20261206s"></script>
+  <script src="levels/world1.js?v=20261206o"></script>
+  <script src="levels/world2.js?v=20261206o"></script>
+  <script src="levels/world3.js?v=20261206o"></script>
+  <script src="levels/world4.js?v=20261206s"></script>
+  <script src="levels/world5.js?v=20261206o"></script>
+
+  <!-- 多人競賽通訊（Supabase Realtime + QR Code 生成；若離線亦可自動退回本機分頁模擬） -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="data/supabase-config.js?v=20261206t"></script>
+  <script src="data/multiplayer.js?v=20261206t"></script>
+ 
+
+
+  <script>
+    const STORAGE_KEY = 'super_qunxue_deluxe_v2';
+    const progress = {
+      unlockedMetaphors: new Set(),
+      world1Cleared: false,
+      world2Cleared: false,
+      world3Cleared: false,
+      world4Cleared: false,
+      world5Cleared: false,
+      bestSlips: 0,
+      bestSlipsByWorld: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      flawlessWorlds: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      bestTimesByWorld: { 1: null, 2: null, 3: null, 4: null, 5: null },
+      medalsByWorld: { 1: null, 2: null, 3: null, 4: null, 5: null },
+      lastRunTelemetryByWorld: {}
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (Array.isArray(p.unlockedMetaphors)) progress.unlockedMetaphors = new Set(p.unlockedMetaphors);
+        progress.world1Cleared = !!p.world1Cleared;
+        progress.world2Cleared = !!p.world2Cleared;
+        progress.world3Cleared = !!p.world3Cleared;
+        progress.world4Cleared = !!p.world4Cleared;
+        progress.world5Cleared = !!p.world5Cleared;
+        progress.bestSlips = Number(p.bestSlips) || 0;
+        if (p.bestSlipsByWorld && typeof p.bestSlipsByWorld === 'object') {
+          for (let i = 1; i <= 5; i++) {
+            progress.bestSlipsByWorld[i] = Number(p.bestSlipsByWorld[i]) || 0;
+          }
+        }
+        if (p.flawlessWorlds && typeof p.flawlessWorlds === 'object') {
+          for (let i = 1; i <= 5; i++) {
+            progress.flawlessWorlds[i] = !!p.flawlessWorlds[i];
+          }
+        }
+        if (p.bestTimesByWorld && typeof p.bestTimesByWorld === 'object') {
+          for (let i = 1; i <= 5; i++) {
+            const v = p.bestTimesByWorld[i];
+            progress.bestTimesByWorld[i] = (typeof v === 'number' && v > 0) ? v : null;
+          }
+        }
+        if (p.medalsByWorld && typeof p.medalsByWorld === 'object') {
+          for (let i = 1; i <= 5; i++) {
+            progress.medalsByWorld[i] = p.medalsByWorld[i] || null;
+          }
+        }
+        if (p.lastRunTelemetryByWorld && typeof p.lastRunTelemetryByWorld === 'object') {
+          progress.lastRunTelemetryByWorld = p.lastRunTelemetryByWorld;
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          unlockedMetaphors: Array.from(progress.unlockedMetaphors),
+          world1Cleared: progress.world1Cleared,
+          world2Cleared: progress.world2Cleared,
+          world3Cleared: progress.world3Cleared,
+          world4Cleared: progress.world4Cleared,
+          world5Cleared: progress.world5Cleared,
+          bestSlips: progress.bestSlips,
+          bestSlipsByWorld: progress.bestSlipsByWorld,
+          flawlessWorlds: progress.flawlessWorlds,
+          bestTimesByWorld: progress.bestTimesByWorld,
+          medalsByWorld: progress.medalsByWorld,
+          lastRunTelemetryByWorld: progress.lastRunTelemetryByWorld
+        }));
+      } catch (e) {}
+    }
+
+    function getRunTotalSeconds() {
+      if (!game) return 0;
+      return Math.max(0, (game.runElapsed || 0) + (game.penaltySeconds || 0));
+    }
+
+    function formatSpeedrunTime(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(s / 60);
+      const rem = s - mins * 60;
+      const whole = Math.floor(rem);
+      const tenths = Math.floor((rem - whole) * 10);
+      return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${tenths}`;
+    }
+
+    function computeSpeedMedal(wid, totalSec) {
+      const pars = (typeof WORLD_SPEEDRUN_PARS !== 'undefined' && WORLD_SPEEDRUN_PARS[wid])
+        ? WORLD_SPEEDRUN_PARS[wid]
+        : { gold: 150, silver: 240 };
+      if (totalSec <= pars.gold) return { tier: 'GOLD', icon: '🥇', label: '🥇 金牌速通！' };
+      if (totalSec <= pars.silver) return { tier: 'SILVER', icon: '🥈', label: '🥈 銀牌通關' };
+      return { tier: 'BRONZE', icon: '🥉', label: '🥉 銅牌完成' };
+    }
+
+    let penaltyFlashTimer = null;
+    function applyTimePenalty(seconds) {
+      if (!game || game.runFinished) return;
+      game.penaltySeconds = (game.penaltySeconds || 0) + seconds;
+      game.mistakeCount = (game.mistakeCount || 0) + 1;
+      if (window.RaceClient) window.RaceClient.reportPenalty(seconds);
+
+      const tStr = formatSpeedrunTime(getRunTotalSeconds());
+      const hudText = document.getElementById('hudTimerText');
+      if (hudText) hudText.textContent = tStr;
+      const clearStat = document.getElementById('clearTimeStat');
+      if (clearStat) clearStat.textContent = `${tStr} (+${game.penaltySeconds}s)`;
+
+      const pill = document.getElementById('timerPill');
+      const ping = document.getElementById('hudPenaltyPing');
+      if (pill && ping) {
+        pill.classList.remove('bg-sky-100/95', 'text-sky-900');
+        pill.classList.add('bg-rose-500', 'text-white');
+        ping.textContent = `+${seconds}s`;
+        ping.classList.remove('hidden');
+        if (penaltyFlashTimer) clearTimeout(penaltyFlashTimer);
+        penaltyFlashTimer = setTimeout(() => {
+          pill.classList.remove('bg-rose-500', 'text-white');
+          pill.classList.add('bg-sky-100/95', 'text-sky-900');
+          ping.classList.add('hidden');
+        }, 1400);
+      }
+    }
+
+    let currentScreen = 'map';
+    let worldFilter = 'all';
+    let methodFilter = 'all';
+    let selectedMetaphorId = 1;
+    let teacherUnlocked = false;
+    let sealClickCount = 0;
+    let sealClickResetTimer = null;
+    let toastTimer = null;
+    let unlockBannerTimer = null;
+    let showTouchPad = false;
+    let clearNextWorldId = 2;
+
+    function getFilteredMetaphors() {
+      if (typeof METAPHORS === 'undefined') return [];
+      return METAPHORS.filter(m => {
+        const matchWorld = worldFilter === 'all' || String(m.world) === worldFilter;
+        const matchMethod = methodFilter === 'all' || (Array.isArray(m.tags) && m.tags.includes(methodFilter));
+        return matchWorld && matchMethod;
+      });
+    }
+
+    function resetGameInputs() {
+      if (typeof input !== 'undefined') {
+        input.left = false;
+        input.right = false;
+        input.jumpHeld = false;
+        input.jumpJustPressed = false;
+        input.actionHeld = false;
+        input.actionJustPressed = false;
+      }
+      if (typeof w3FlyKeys !== 'undefined') {
+        w3FlyKeys.up = false;
+        w3FlyKeys.down = false;
+      }
+      if (typeof game !== 'undefined' && game && game.player) {
+        game.player.vx = 0;
+        game.player.vy = 0;
+      }
+    }
+
+    function isModalOpen() {
+      return ['compendiumModal', 'worldClearModal', 'passageModal', 'zoneTrialModal', 'modeBlueprintModal', 'raceLobbyModal', 'raceCountdownOverlay', 'racePodiumModal'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    function scheduleZoneMicroTrial(trialKey, delaySeconds = 2.0, onComplete) {
+      if (!game) {
+        if (typeof onComplete === 'function') onComplete();
+        return false;
+      }
+      game.microTrialsDone = game.microTrialsDone || {};
+      if (game.microTrialsDone[trialKey]) {
+        if (typeof onComplete === 'function') onComplete();
+        return false;
+      }
+      if (game.pendingMicroTrial && game.pendingMicroTrial.key === trialKey) {
+        return true;
+      }
+      game.pendingMicroTrial = {
+        key: trialKey,
+        timer: Math.max(0.1, delaySeconds),
+        onComplete
+      };
+      return true;
+    }
+
+    function triggerZoneMicroTrial(trialKey, onComplete) {
+      if (!game) {
+        if (typeof onComplete === 'function') onComplete();
+        return false;
+      }
+      game.microTrialsDone = game.microTrialsDone || {};
+      if (game.microTrialsDone[trialKey]) {
+        if (typeof onComplete === 'function') onComplete();
+        return false;
+      }
+      const trial = (typeof ZONE_MICRO_TRIALS !== 'undefined') ? ZONE_MICRO_TRIALS[trialKey] : null;
+      const modal = document.getElementById('zoneTrialModal');
+      if (!trial || !modal) {
+        game.microTrialsDone[trialKey] = true;
+        if (typeof onComplete === 'function') onComplete();
+        return false;
+      }
+
+      resetGameInputs();
+      const badgeEl = document.getElementById('zoneTrialBadge');
+      const quotesEl = document.getElementById('zoneTrialQuotes');
+      const qEl = document.getElementById('zoneTrialQuestion');
+      const optsEl = document.getElementById('zoneTrialOptions');
+      const fbEl = document.getElementById('zoneTrialFeedback');
+      const footerEl = document.getElementById('zoneTrialFooter');
+      const contBtn = document.getElementById('btnZoneTrialContinue');
+      const passageBtn = document.getElementById('btnZoneTrialPassage');
+
+      badgeEl.textContent = trial.badge;
+      quotesEl.innerHTML = (trial.recapQuotes || [])
+        .map(q => `<span class="font-serif-tc text-xs sm:text-sm font-black bg-amber-100 text-amber-950 border border-amber-300 px-3 py-1 rounded-full shadow-sm">${q}</span>`)
+        .join('');
+      qEl.textContent = trial.question;
+      fbEl.classList.add('hidden');
+      footerEl.classList.add('hidden');
+
+      passageBtn.onclick = () => openPassageModal(trial.worldId);
+
+      // 隨機排列選項順序，避免正解固定於首個按鈕
+      const shuffled = (trial.options || []).slice();
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      let solved = false;
+      let cooldown = false;
+      optsEl.innerHTML = '';
+
+      if (window.RaceClient && typeof window.RaceClient.setActiveQuestion === 'function') {
+        window.RaceClient.setActiveQuestion({
+          kind: 'micro_trial',
+          badge: trial.badge,
+          quotes: trial.recapQuotes || [],
+          prompt: trial.question,
+          options: shuffled
+        });
+      }
+
+      shuffled.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-400 text-xs sm:text-sm font-bold text-slate-800 transition shadow-sm cursor-pointer flex items-start gap-2.5';
+        btn.innerHTML = `<span class="w-6 h-6 rounded-full bg-sky-100 text-sky-900 font-black text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span><span class="leading-snug">${optText}</span>`;
+        btn.addEventListener('click', () => {
+          if (solved || cooldown) return;
+          if (optText === trial.answer) {
+            solved = true;
+            btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-500 text-white text-xs sm:text-sm font-black shadow-md flex items-start gap-2.5';
+            btn.querySelector('span').className = 'w-6 h-6 rounded-full bg-white text-emerald-700 font-black text-xs flex items-center justify-center shrink-0';
+            fbEl.innerHTML = `✅ <strong>領悟正確！</strong>${trial.explain}`;
+            fbEl.className = 'rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold leading-relaxed bg-emerald-50 text-emerald-900 border border-emerald-200';
+            fbEl.classList.remove('hidden');
+            footerEl.classList.remove('hidden');
+            if (typeof sfx !== 'undefined') sfx.unlock();
+          } else {
+            cooldown = true;
+            applyTimePenalty(8);
+            btn.disabled = true;
+            btn.className = 'w-full text-left px-4 py-3 rounded-2xl border-2 border-rose-200 bg-rose-50 text-rose-400 text-xs sm:text-sm font-bold line-through flex items-start gap-2.5';
+            fbEl.innerHTML = '❌ 此選項未能準確反映上述比喻之義理（<strong>總計時 +8 秒</strong>），請細閱右上角「📖 原文提示」後再選（冷卻 1.5 秒）。';
+            fbEl.className = 'rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold leading-relaxed bg-rose-50 text-rose-700 border border-rose-200';
+            fbEl.classList.remove('hidden');
+            if (typeof sfx !== 'undefined') sfx.bump();
+            setTimeout(() => { cooldown = false; }, 1500);
+          }
+        });
+        optsEl.appendChild(btn);
+      });
+
+      contBtn.onclick = () => {
+        game.microTrialsDone[trialKey] = true;
+        modal.classList.add('hidden');
+        if (window.RaceClient && typeof window.RaceClient.clearActiveQuestion === 'function') {
+          window.RaceClient.clearActiveQuestion();
+        }
+        resetGameInputs();
+        if (typeof onComplete === 'function') onComplete();
+      };
+
+      modal.classList.remove('hidden');
+      return true;
+    }
+
+    function navigateDex(dir) {
+      const list = getFilteredMetaphors();
+      if (!list.length) return;
+      const idx = list.findIndex(m => m.id === selectedMetaphorId);
+      const nextIdx = (idx + dir + list.length) % list.length;
+      selectedMetaphorId = list[nextIdx].id;
+      if (typeof sfx !== 'undefined' && typeof sfx.dexSelect === 'function') sfx.dexSelect();
+      renderPokedex();
+    }
+
+    function showToast(title, msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastBody').textContent = msg;
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
+    }
+
+    function unlockMetaphor(id) {
+      if (typeof METAPHORS === 'undefined') return;
+      const m = METAPHORS.find(item => item.id === id);
+      if (!m) return;
+      const isNew = !progress.unlockedMetaphors.has(id);
+      progress.unlockedMetaphors.add(id);
+      saveProgress();
+      updateCompendiumCounts();
+
+      if (isNew) {
+        if (typeof sfx !== 'undefined' && typeof sfx.unlock === 'function') sfx.unlock();
+        const banner = document.getElementById('unlockBanner');
+        document.getElementById('unlockBannerName').textContent = `#${m.id} ${m.dexName}（${m.shortTitle}）`;
+        document.getElementById('unlockBannerQuote').textContent = m.quote;
+        banner.classList.remove('hidden', 'banner-pop');
+        void banner.offsetWidth;
+        banner.classList.add('banner-pop');
+        if (unlockBannerTimer) clearTimeout(unlockBannerTimer);
+        unlockBannerTimer = setTimeout(() => banner.classList.add('hidden'), 3800);
+      }
+    }
+
+    function renderWorldMap() {
+      const grid = document.getElementById('worldGrid');
+      if (!grid || typeof WORLDS === 'undefined' || typeof METAPHORS === 'undefined') return;
+      grid.innerHTML = '';
+
+      WORLDS.forEach(w => {
+        const wMetaphors = METAPHORS.filter(m => m.world === w.id);
+        const unlockedCount = wMetaphors.filter(m => progress.unlockedMetaphors.has(m.id)).length;
+        const isCleared = Boolean(progress[`world${w.id}Cleared`]);
+        const bestSlip = progress.bestSlipsByWorld[w.id] || 0;
+
+        // 覆蓋 World 4 / World 5 顯示標題為最新雙關設定
+        const displayName = w.id === 4 ? '恆心試煉' : (w.id === 5 ? '專一迷宮' : w.name);
+        const displaySub = w.id === 4 ? '第三段中・學習態度：堅持' : (w.id === 5 ? '第三段下・學習態度：專一（Boss 關）' : w.subtitle);
+
+        const card = document.createElement('div');
+        card.className = `rounded-3xl p-5 text-white bg-gradient-to-br ${w.color} border-2 border-amber-400/70 cursor-pointer hover:scale-[1.015] shadow-xl transition flex flex-col justify-between gap-4`;
+
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="bg-black/35 border border-white/20 text-amber-200 text-xs font-black px-2.5 py-0.5 rounded-full">WORLD ${w.id}</span>
+              <span class="${isCleared ? 'bg-emerald-400 text-stone-950' : 'bg-amber-400 text-stone-950'} text-xs font-black px-2.5 py-0.5 rounded-full">
+                ${isCleared ? '🏆 已通關' : '現正開放'}
+              </span>
+            </div>
+            <h3 class="font-serif-tc text-2xl font-black tracking-wide">${displayName}</h3>
+            <div class="text-xs font-bold text-amber-200/90">${displaySub}</div>
+            <p class="text-xs sm:text-sm text-white/85 leading-relaxed">${w.desc}</p>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-white/15">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>靈物收服：${unlockedCount} / ${wMetaphors.length}</span>
+              <span>🎋 最佳竹簡：${bestSlip} / 3</span>
+            </div>
+            <div class="w-full h-2 bg-black/40 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-400 rounded-full transition-all" style="width: ${(unlockedCount / Math.max(1, wMetaphors.length)) * 100}%"></div>
+            </div>
+            <div class="pt-1 flex justify-end">
+              <span class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-xl text-xs font-black">
+                ▶ 進入關卡
+              </span>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          if (typeof sfx !== 'undefined' && typeof sfx.init === 'function') sfx.init();
+          startWorld(w.id);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTeacherZoneButtons(worldId = 1) {
+      const box = document.getElementById('teacherZoneButtons');
+      if (!box) return;
+      const presetsByWorld = {
+        1: [
+          { z: 1, label: 'Z1 染缸' },
+          { z: 2, label: 'Z2 寒風冰橋' },
+          { z: 3, label: 'Z3 火坑烈日' },
+          { z: 4, label: 'Z4 墨斗直橋' },
+          { z: 5, label: 'Z5 磨刀參省' }
+        ],
+        2: [
+          { z: 1, label: 'Z1 須臾竹卷' },
+          { z: 2, label: 'Z2 登高博見' },
+          { z: 3, label: 'Z3 順風而呼' },
+          { z: 4, label: 'Z4 千里輿馬' },
+          { z: 5, label: 'Z5 橫江輕舟' }
+        ],
+        3: [
+          { z: 1, label: 'Z1 積土成山' },
+          { z: 2, label: 'Z2 積水成淵' },
+          { z: 3, label: 'Z3 跬步千里' },
+          { z: 4, label: 'Z4 小流江海' }
+        ],
+        4: [
+          { z: 1, label: 'Z1 騏驥一躍' },
+          { z: 2, label: 'Z2 駑馬十駕' },
+          { z: 3, label: 'Z3 朽木不折' },
+          { z: 4, label: 'Z4 金石可鏤' }
+        ],
+        5: [
+          { z: 1, label: 'Z1 上食埃土' },
+          { z: 2, label: 'Z2 專一窄道' },
+          { z: 3, label: 'Z3 下飲黃泉' }
+        ]
+      };
+      const presets = presetsByWorld[worldId] || presetsByWorld[1];
+      box.innerHTML = presets
+        .map(item => `<button data-zone="${item.z}" class="teacher-jump px-3 py-1 rounded-full bg-white hover:bg-amber-100 text-slate-800 font-bold border border-sky-200 shadow-sm cursor-pointer">${item.label}</button>`)
+        .join('');
+      box.querySelectorAll('.teacher-jump').forEach(btn => {
+        btn.addEventListener('click', () => teacherTeleportZone(Number(btn.dataset.zone)));
+      });
+    }
+
+    function startWorld(worldId = 1) {
+      currentScreen = 'game';
+      if (worldId === 5 && typeof createWorld5State === 'function') game = createWorld5State();
+      else if (worldId === 4 && typeof createWorld4State === 'function') game = createWorld4State();
+      else if (worldId === 3 && typeof createWorld3State === 'function') game = createWorld3State();
+      else if (worldId === 2 && typeof createWorld2State === 'function') game = createWorld2State();
+      else game = createWorld1State();
+
+      game.runElapsed = 0;
+      game.penaltySeconds = 0;
+      game.runFinished = false;
+      game.microTrialsDone = {};
+      game.pendingMicroTrial = null;
+      const timerText = document.getElementById('hudTimerText');
+      if (timerText) timerText.textContent = '00:00.0';
+
+      document.getElementById('worldMapView').classList.add('hidden');
+      document.getElementById('gameView').classList.remove('hidden');
+      document.getElementById('btnOpenPassage').classList.remove('hidden');
+      document.getElementById('btnBackMap').classList.remove('hidden');
+      document.getElementById('inGameHud').classList.remove('hidden');
+      document.getElementById('btnResetZone').classList.remove('hidden');
+      document.getElementById('btnToggleTouchPad').classList.remove('hidden');
+      const subBar = document.getElementById('gameSubtitleBar');
+      if (subBar) subBar.classList.add('hidden');
+
+      const titles = {
+        1: 'World 1：質變工坊（第一段・學習的意義）',
+        2: 'World 2：借物奇境（第二段・學習的作用）',
+        3: 'World 3：積累山海（第三段上・積累）',
+        4: 'World 4：恆心試煉（第三段中・學習態度：堅持）',
+        5: 'World 5：專一迷宮（第三段下・Boss 關：用心專一）'
+      };
+      document.getElementById('headerSubtitle').textContent = titles[worldId] || titles[1];
+      document.getElementById('footerWorldLabel').textContent = titles[worldId] || titles[1];
+
+      const isTouch = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+      showTouchPad = isTouch;
+      applyTouchPadVisibility();
+      renderTeacherZoneButtons(worldId);
+      if (typeof resizeCanvas === 'function') resizeCanvas();
+      updateHudDisplay();
+    }
+
+    function returnToMap() {
+      currentScreen = 'map';
+      document.getElementById('gameView').classList.add('hidden');
+      document.getElementById('worldMapView').classList.remove('hidden');
+      document.getElementById('btnOpenPassage').classList.add('hidden');
+      document.getElementById('btnBackMap').classList.add('hidden');
+      const subBar = document.getElementById('gameSubtitleBar');
+      if (subBar) subBar.classList.add('hidden');
+      document.getElementById('inGameHud').classList.add('hidden');
+      document.getElementById('btnResetZone').classList.add('hidden');
+      document.getElementById('btnToggleTouchPad').classList.add('hidden');
+      document.getElementById('headerSubtitle').textContent = 'DSE《勸學》奇幻冒險';
+      renderTeacherZoneButtons(1);
+      renderWorldMap();
+    }
+
+    function applyTouchPadVisibility() {
+      const pad = document.getElementById('touchPad');
+      if (!pad) return;
+      if (showTouchPad) pad.classList.remove('hidden');
+      else pad.classList.add('hidden');
+      if (typeof resizeCanvas === 'function') setTimeout(resizeCanvas, 20);
+    }
+
+    function setActionBtnLabel(label) {
+      const btn = document.getElementById('ctrlAction');
+      if (btn) btn.textContent = label || '互動';
+    }
+
+    function updateHudDisplay() {
+      if (!game) return;
+      const p = game.player;
+      const zones = game.zones || [];
+      const zInfo = zones.find(z => z.id === game.currentZone) || zones[0] || { name: 'Zone 1', goal: '' };
+      const labels = game.itemLabels || {};
+
+      document.getElementById('zoneBadge').textContent = zInfo.name;
+      document.getElementById('objectiveBanner').textContent = zInfo.goal;
+      const slipsGot = game.slips.filter(s => s.collected).length;
+      const slipsTotal = game.slips.length;
+      const allSlipsGot = slipsTotal > 0 && slipsGot >= slipsTotal;
+      document.getElementById('slipCountText').textContent = allSlipsGot
+        ? `${slipsGot} / ${slipsTotal} 齊`
+        : `${slipsGot} / ${slipsTotal} 必集`;
+      const slipPill = document.getElementById('slipPill');
+      if (slipPill) {
+        slipPill.className = allSlipsGot
+          ? 'bg-emerald-500 border-2 border-white text-white text-xs font-black px-2.5 py-0.5 rounded-full shadow-md transition-colors'
+          : 'bg-amber-100/95 border-2 border-white text-amber-900 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md transition-colors';
+      }
+
+      const tray = document.getElementById('abilityTray');
+      tray.innerHTML = '';
+      if (p.hasIndigoCape) tray.innerHTML += `<span class="bg-indigo-100 border-2 border-white text-indigo-800 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md">🧣 二段跳</span>`;
+      if (p.hasWheelForm) tray.innerHTML += `<span class="bg-orange-100 border-2 border-white text-orange-800 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md">🛞 車輪衝刺</span>`;
+      if (p.onChariot) tray.innerHTML += `<span class="bg-amber-100 border-2 border-white text-amber-900 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md">🐎 千里輿馬</span>`;
+      if (p.inBoat) tray.innerHTML += `<span class="bg-blue-100 border-2 border-white text-blue-800 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md">⛵ 橫江輕舟</span>`;
+      if (p.ridingDragon) tray.innerHTML += `<span class="bg-teal-100 border-2 border-white text-teal-800 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md">🐉 金鱗蛟龍</span>`;
+      if (p.inRaft) tray.innerHTML += `<span class="bg-sky-100 border-2 border-white text-sky-800 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md">🛶 匯流寶筏</span>`;
+      if (p.ridingNugHorse) tray.innerHTML += `<span class="bg-amber-100 border-2 border-white text-amber-900 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md">🐴 駑馬十駕</span>`;
+      if (p.isCrabForm) tray.innerHTML += `<span class="bg-rose-100 border-2 border-white text-rose-800 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md">🦀 浮躁蟹態</span>`;
+      else if (game.worldId === 5) tray.innerHTML += `<span class="bg-emerald-100 border-2 border-white text-emerald-800 text-xs font-black px-2.5 py-0.5 rounded-full shadow-md">🪱 用心一・靈蚓</span>`;
+
+      let heldText = '雙手空空';
+      if (p.isCrabForm) heldText = '🦀 橫行失控中！快搵蛇蟺之穴！';
+      else if (p.ridingNugHorse) heldText = '🐴 穩步前進中（按住 → 經過十駕）';
+      else if (p.heldItem) heldText = `狀態：${labels[p.heldItem] || p.heldItem}`;
+      else if (p.hasWheelForm) heldText = '🛞 按 [E/Z] 車輪衝刺';
+      else if (p.onChariot) heldText = '🐎 乘輿馬疾馳中（按 [E/Z] 衝刺）';
+      else if (p.inBoat) heldText = '⛵ 撐輕舟渡江中（按 → 划槳）';
+      else if (p.ridingDragon) heldText = '🐉 乘金鱗蛟龍騰飛中（按 → 飛渡）';
+      else if (p.inRaft) heldText = '🛶 乘匯流寶筏渡海中（按 → 划槳）';
+
+      document.getElementById('heldItemPill').textContent = heldText;
+      document.getElementById('touchHeldLabel').textContent = heldText;
+    }
+
+    function updateCompendiumCounts() {
+      const n = progress.unlockedMetaphors.size;
+      document.getElementById('compendiumBadge').textContent = `${n}/20`;
+      document.getElementById('modalProgressPill').textContent = `已收服 ${n} / 20`;
+      renderWorldMap();
+    }
+
+    function renderInteractivePassage(bodyEl, glossEl, data, options = {}) {
+      if (!bodyEl || !glossEl || !data || !Array.isArray(data.segments)) return;
+      const showClue = options.showClue !== false;
+      const autoSelectFirst = !!options.autoSelectFirst;
+
+      const applyGloss = (seg, btnEl) => {
+        bodyEl.querySelectorAll('.passage-term').forEach(b => b.classList.remove('ring-2', 'ring-amber-500', 'bg-amber-300'));
+        if (btnEl) btnEl.classList.add('ring-2', 'ring-amber-500', 'bg-amber-300');
+        glossEl.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="font-serif-tc text-base sm:text-lg font-black text-amber-950">${seg.term}</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-xs font-black">粵音：${seg.jyutping}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-stone-800">📖 詞義：${seg.meaning}</div>
+          ${showClue && seg.clue ? `<div class="text-xs font-bold text-emerald-800 mt-1">🧭 關卡線索：${seg.clue}</div>` : ''}
+        `;
+      };
+
+      glossEl.innerHTML = `<div class="text-xs font-bold text-slate-400">👆 點擊上方原文任何畫底線字詞，即可於此處查閱粵音與 DSE 詞義註釋。</div>`;
+      bodyEl.innerHTML = '';
+
+      let firstTermPair = null;
+      data.segments.forEach(seg => {
+        if (seg.term) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'passage-term inline border-b-2 border-dotted border-amber-600 bg-amber-100/75 hover:bg-amber-200 text-amber-950 font-black px-1 mx-0.5 rounded transition cursor-pointer';
+          btn.textContent = seg.term;
+          btn.addEventListener('click', () => {
+            if (typeof sfx !== 'undefined' && typeof sfx.dexSelect === 'function') sfx.dexSelect();
+            applyGloss(seg, btn);
+          });
+          bodyEl.appendChild(btn);
+          if (!firstTermPair) firstTermPair = { seg, btn };
+        } else if (seg.text) {
+          bodyEl.appendChild(document.createTextNode(seg.text));
+        }
+      });
+
+      if (autoSelectFirst && firstTermPair) {
+        applyGloss(firstTermPair.seg, firstTermPair.btn);
+      }
+    }
+
+    let goalLockHintCooldown = 0;
+    function checkAllSlipsCollectedForGoal(playerX, playerY) {
+      if (!game || !Array.isArray(game.slips)) return true;
+      const got = game.slips.filter(s => s.collected).length;
+      const total = game.slips.length;
+      if (got >= total) return true;
+
+      const missing = total - got;
+      const now = performance.now();
+      if (now - goalLockHintCooldown > 1500) {
+        goalLockHintCooldown = now;
+        if (typeof sfx !== 'undefined') sfx.bump();
+        if (typeof addFloatText === 'function') {
+          addFloatText(playerX, playerY - 34, `🎋 尚餘 ${missing} 支金竹簡未收集！集齊 ${total} / ${total} 支方可衝線結算！`, '#DC2626', 2.8, true);
+        }
+        const slipPill = document.getElementById('slipPill');
+        if (slipPill) {
+          slipPill.classList.add('bg-rose-500', 'text-white');
+          setTimeout(() => updateHudDisplay(), 950);
+        }
+      }
+      return false;
+    }
+
+    function openPassageModal(worldId) {
+      const wid = worldId || (game ? game.worldId : 1);
+      const data = (typeof WORLD_PASSAGES !== 'undefined' && WORLD_PASSAGES[wid]) ? WORLD_PASSAGES[wid] : null;
+      if (!data) return;
+
+      document.getElementById('passageTitle').textContent = data.title;
+      document.getElementById('passageSubtitle').textContent = data.subtitle;
+      const bodyEl = document.getElementById('passageBody');
+      const glossEl = document.getElementById('passageGlossCard');
+      const transEl = document.getElementById('passageTranslation');
+      const transBtn = document.getElementById('btnToggleTranslation');
+
+      renderInteractivePassage(bodyEl, glossEl, data, { showClue: true, autoSelectFirst: false });
+      transEl.textContent = data.translation;
+      transEl.classList.add('hidden');
+      transBtn.textContent = '顯示語譯';
+
+      document.getElementById('passageModal').classList.remove('hidden');
+    }
+
+    function closePassageModal() {
+      document.getElementById('passageModal').classList.add('hidden');
+    }
+
+    function renderWorldClearDex(wid) {
+      const box = document.getElementById('clearWorldDexBox');
+      if (!box) return;
+      const wList = (typeof METAPHORS !== 'undefined') ? METAPHORS.filter(m => m.world === wid) : [];
+      const gotCount = wList.filter(m => progress.unlockedMetaphors.has(m.id)).length;
+
+      const cardsHtml = wList.map(m => {
+        const isUnlocked = progress.unlockedMetaphors.has(m.id);
+        const svgThumb = (typeof getMetaphorSVG === 'function' && isUnlocked)
+          ? `<div class="w-16 h-14 rounded-xl overflow-hidden bg-white border border-amber-300/80 shrink-0 shadow-inner">${getMetaphorSVG(m.id)}</div>`
+          : `<div class="w-16 h-14 rounded-xl bg-stone-200 border border-stone-300 flex items-center justify-center text-2xl shrink-0 text-stone-500">❓</div>`;
+
+        return `
+          <div class="rounded-2xl border-2 ${isUnlocked ? 'border-amber-300 bg-white shadow-sm' : 'border-slate-200 bg-slate-100/80 opacity-85'} p-2.5 flex items-start gap-2.5">
+            ${svgThumb}
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-black">#${String(m.id).padStart(2, '0')}</span>
+                  <span class="text-xs font-black text-slate-900 truncate">${isUnlocked ? m.dexName : '？？？'}</span>
+                </div>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black ${isUnlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'} shrink-0">
+                  ${isUnlocked ? `${m.elementIcon || '✨'} 已收服` : '🔒 未收服'}
+                </span>
+              </div>
+              <div class="font-serif-tc text-xs font-bold text-amber-900 leading-snug">
+                ${isUnlocked ? `「${m.quote}」` : `第 ${m.world} 關・${m.shortTitle}（探索關卡以收服）`}
+              </div>
+              ${isUnlocked && m.examTip ? `<div class="text-[11px] font-bold text-slate-600 leading-snug">${m.examTip}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full">
+            🎴 本關靈物圖鑑一覽（World ${wid}・${gotCount} / ${wList.length}）
+          </span>
+          <span class="text-[11px] font-bold text-amber-800">收錄本關全部文言比喻與 DSE 要點</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cardsHtml}</div>
+      `;
+    }
+
+    function unlockClearRewardActions(wid, hasNextBtn) {
+      progress[`world${wid}Cleared`] = true;
+      const slipCount = game ? game.slips.filter(s => s.collected).length : 0;
+      if (progress.bestSlipsByWorld) {
+        progress.bestSlipsByWorld[wid] = Math.max(progress.bestSlipsByWorld[wid] || 0, slipCount);
+      }
+      const isFlawless = game ? (game.mistakeCount || 0) === 0 : false;
+      if (isFlawless && progress.flawlessWorlds) {
+        progress.flawlessWorlds[wid] = true;
+      }
+
+      if (game) game.runFinished = true;
+      const totalSec = getRunTotalSeconds();
+      const medal = computeSpeedMedal(wid, totalSec);
+      const timeStr = formatSpeedrunTime(totalSec);
+      if (game) {
+        game.lastRunTelemetry = {
+          worldId: wid,
+          rawElapsedSec: Number((game.runElapsed || 0).toFixed(1)),
+          penaltySeconds: game.penaltySeconds || 0,
+          netTimeSec: Number(totalSec.toFixed(1)),
+          mistakes: game.mistakeCount || 0,
+          slipsCollected: slipCount,
+          slipsTotal: game.slips ? game.slips.length : 3,
+          medalTier: medal.tier,
+          flawless: isFlawless,
+          finishedAt: Date.now()
+        };
+        if (progress.lastRunTelemetryByWorld) {
+          progress.lastRunTelemetryByWorld[wid] = game.lastRunTelemetry;
+        }
+        if (window.RaceClient) {
+          if (typeof window.RaceClient.clearActiveQuestion === 'function') window.RaceClient.clearActiveQuestion();
+          window.RaceClient.reportFinish(game.lastRunTelemetry);
+        }
+      }
+      if (progress.bestTimesByWorld) {
+        const prev = progress.bestTimesByWorld[wid];
+        if (!prev || totalSec < prev) progress.bestTimesByWorld[wid] = Number(totalSec.toFixed(1));
+      }
+      if (progress.medalsByWorld) {
+        const rankOrder = { GOLD: 3, SILVER: 2, BRONZE: 1 };
+        const curTier = progress.medalsByWorld[wid];
+        if (!curTier || (rankOrder[medal.tier] || 0) > (rankOrder[curTier] || 0)) {
+          progress.medalsByWorld[wid] = medal.tier;
+        }
+      }
+      const clearTimeEl = document.getElementById('clearTimeStat');
+      if (clearTimeEl) clearTimeEl.textContent = `${medal.icon} ${timeStr}`;
+
+      const flawlessEl = document.getElementById('clearFlawlessBadge');
+      if (flawlessEl) {
+        flawlessEl.innerHTML = isFlawless
+          ? `<span>${medal.icon}</span><span>SSR 聖心無暇・${medal.label}</span>`
+          : `<span>${medal.icon}</span><span>${medal.label}（定格成績）</span>`;
+        flawlessEl.classList.remove('hidden');
+      }
+
+      // 通關最後一步後先至正式揭曉本關靈物圖鑑一覽！
+      renderWorldClearDex(wid);
+      const dexBox = document.getElementById('clearWorldDexBox');
+      if (dexBox) dexBox.classList.remove('hidden');
+
+      saveProgress();
+      updateCompendiumCounts();
+
+      const lockNotice = document.getElementById('clearLockNotice');
+      if (lockNotice) lockNotice.classList.add('hidden');
+      const skipBtn = document.getElementById('btnClearTeacherSkip');
+      if (skipBtn) skipBtn.classList.add('hidden');
+
+      const nextBtn = document.getElementById('btnClearNextWorld');
+      if (nextBtn) nextBtn.classList.toggle('hidden', !hasNextBtn);
+      document.getElementById('btnClearOpenCompendium').classList.remove('hidden');
+      document.getElementById('btnClearToMap').classList.remove('hidden');
+    }
+
+    function renderClearQuiz(wid, hasNextBtn) {
+      const box = document.getElementById('clearQuizBox');
+      const nextBtn = document.getElementById('btnClearNextWorld');
+      const compBtn = document.getElementById('btnClearOpenCompendium');
+      const mapBtn = document.getElementById('btnClearToMap');
+      const lockNotice = document.getElementById('clearLockNotice');
+      const skipBtn = document.getElementById('btnClearTeacherSkip');
+      if (!box) return;
+
+      const pData = (typeof WORLD_PASSAGES !== 'undefined' && WORLD_PASSAGES[wid]) ? WORLD_PASSAGES[wid] : WORLD_PASSAGES[1];
+      const charTrials = (Array.isArray(pData.charTrials) && pData.charTrials.length)
+        ? pData.charTrials
+        : (pData.charTrial ? [pData.charTrial] : []);
+      const methodTrial = pData.methodTrial;
+      const slipPuzzle = (typeof SLIP_PUZZLES !== 'undefined' && SLIP_PUZZLES[wid]) ? SLIP_PUZZLES[wid] : null;
+      const totalQ = charTrials.length + methodTrial.items.length + (slipPuzzle ? 1 : 0);
+
+      const rawSlipsGot = game ? game.slips.filter(s => s.collected).length : 0;
+      const earnedShardsCount = wid === 4
+        ? (rawSlipsGot >= 10 ? 3 : rawSlipsGot >= 6 ? 2 : rawSlipsGot >= 3 ? 1 : 0)
+        : Math.min(3, rawSlipsGot);
+      const missingShardsCount = Math.max(0, 3 - earnedShardsCount);
+
+      if (nextBtn) nextBtn.classList.add('hidden');
+      if (compBtn) compBtn.classList.add('hidden');
+      if (mapBtn) mapBtn.classList.add('hidden');
+      if (lockNotice) lockNotice.classList.remove('hidden');
+      if (skipBtn) {
+        skipBtn.classList.toggle('hidden', !teacherUnlocked);
+        skipBtn.onclick = () => {
+          unlockClearRewardActions(wid, hasNextBtn);
+          showToast('🎓 教師示範：已免試通關', `World ${wid} 已標記通關`);
+        };
+      }
+
+      const step1SolvedFlags = charTrials.map(() => false);
+      const step2SolvedFlags = methodTrial.items.map(() => false);
+      let charActiveIdx = 0;
+      let methodActiveIdx = 0;
+      let comboCount = 0;
+      let step1AllSolved = false;
+      let step2AllSolved = false;
+      let step3Solved = !slipPuzzle;
+      let fullyCleared = false;
+
+      const shardBadgeText = missingShardsCount === 0
+        ? '✨ 已攜帶 3/3 份竹簡碎片（無干擾詞・滿分優勢）'
+        : `⚠️ 攜帶 ${earnedShardsCount}/3 份竹簡（遺漏 ${missingShardsCount} 份，混入 ${missingShardsCount} 個干擾詞）`;
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-black text-sky-800 bg-sky-100 border border-sky-200 px-3 py-1 rounded-full">
+              ⚔️ 終局破陣關卡（共 ${totalQ} 關）
+            </span>
+            <span id="clearComboBadge" class="hidden text-xs font-black text-orange-700 bg-orange-100 border border-orange-300 px-2.5 py-0.5 rounded-full">
+              🔥 連擊 x0
+            </span>
+          </div>
+          <span id="clearQuizStatus" class="text-xs font-black text-amber-700">第 1 幕：古字破印（1 / ${charTrials.length}）</span>
+        </div>
+
+        <!-- 步驟 ①：古字破印（單題輪播連擊＋完成後自動折疊為綠色摘要條） -->
+        <div id="charTrialCollapsed" class="hidden">
+          <button id="btnExpandCharDone" type="button" class="w-full flex items-center justify-between gap-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 px-4 py-2.5 text-left transition cursor-pointer">
+            <span class="text-xs sm:text-sm font-black text-emerald-900">✅ ① 原文古字破印（${charTrials.length}/${charTrials.length} 印擊破完成）</span>
+            <span class="text-[11px] font-bold text-emerald-700">點按展開／收合 ▾</span>
+          </button>
+        </div>
+        <div id="charTrialSection" class="rounded-2xl bg-amber-50/70 border-2 border-amber-300 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black text-amber-900">① 古字破印・逐印撃破（錯字 +5秒）</span>
+            <div id="charSealTrack" class="flex items-center gap-1.5"></div>
+          </div>
+          <div id="charActiveStage" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 步驟 ②：論證拆招（逐張蓋印挑戰卡＋完成後自動折疊） -->
+        <div id="methodTrialCollapsed" class="hidden">
+          <button id="btnExpandMethodDone" type="button" class="w-full flex items-center justify-between gap-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 px-4 py-2.5 text-left transition cursor-pointer">
+            <span class="text-xs sm:text-sm font-black text-emerald-900">✅ ② 論證與文意拆招（${methodTrial.items.length}/${methodTrial.items.length} 招完成）</span>
+            <span class="text-[11px] font-bold text-emerald-700">點按展開／收合 ▾</span>
+          </button>
+        </div>
+        <div id="methodTrialSection" class="rounded-2xl bg-sky-50/70 border-2 border-sky-200 p-4 space-y-3 opacity-60 pointer-events-none">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black text-sky-900">② 論證與文意拆招・蓋印對決（答錯 +8秒）</span>
+            <div id="methodSealTrack" class="flex items-center gap-1.5"></div>
+          </div>
+          <p id="methodLockHint" class="text-xs font-bold text-slate-500">先攻破第 ① 步古字三重印，即可開啟論證擂台</p>
+          <div id="methodActiveStage" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 步驟 ③：竹簡文字保險箱 Puzzle -->
+        ${slipPuzzle ? `
+        <div id="slipPuzzleCollapsed" class="hidden">
+          <div class="rounded-2xl bg-emerald-100 border-2 border-emerald-400 px-4 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-black text-emerald-950">✅ ③ 竹簡文字保險箱重組完成！</span>
+            <span class="text-xs font-black text-emerald-800">👑 本關破陣圓滿</span>
+          </div>
+        </div>
+        <div id="slipPuzzleSection" class="rounded-2xl bg-emerald-50/65 border-2 border-emerald-300/80 p-4 space-y-3 opacity-60 pointer-events-none">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black text-emerald-900">③ 終局保險箱・竹簡文字重組（有誤 +8秒）</span>
+            <span id="slipLockHint" class="text-[11px] font-bold text-slate-500">先完成第 ② 步拆招方能開啟</span>
+          </div>
+          <div class="text-xs font-black ${missingShardsCount === 0 ? 'text-emerald-800 bg-emerald-100 border-emerald-300' : 'text-amber-900 bg-amber-100 border-amber-300'} border rounded-xl px-3 py-1.5 inline-block">
+            ${shardBadgeText}
+          </div>
+          <p class="text-sm font-bold text-stone-800">${slipPuzzle.prompt}</p>
+          <div id="slipPuzzleSlots" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="slipPuzzlePool" class="flex flex-wrap gap-2 bg-white rounded-xl border border-emerald-200 p-3 min-h-[54px]"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="btnVerifySlipPuzzle" type="button" class="nintendo-pill-btn btn-gold px-5 py-2 text-xs sm:text-sm">
+              🔓 驗證開啟保險箱
+            </button>
+            <button id="btnClearSlipSlots" type="button" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-100 border-2 border-slate-200 text-xs font-black text-slate-700 cursor-pointer">
+              ↺ 清空未鎖定碎片
+            </button>
+          </div>
+          <p id="slipPuzzleFeedback" class="hidden text-xs font-bold rounded-xl px-3 py-2"></p>
+        </div>` : ''}
+      `;
+
+      const statusEl = document.getElementById('clearQuizStatus');
+      const comboEl = document.getElementById('clearComboBadge');
+      const charSec = document.getElementById('charTrialSection');
+      const charCollapsed = document.getElementById('charTrialCollapsed');
+      const charTrack = document.getElementById('charSealTrack');
+      const charStage = document.getElementById('charActiveStage');
+
+      const methodSec = document.getElementById('methodTrialSection');
+      const methodCollapsed = document.getElementById('methodTrialCollapsed');
+      const methodTrack = document.getElementById('methodSealTrack');
+      const methodHint = document.getElementById('methodLockHint');
+      const methodStage = document.getElementById('methodActiveStage');
+
+      const slipSec = document.getElementById('slipPuzzleSection');
+      const slipCollapsed = document.getElementById('slipPuzzleCollapsed');
+      const slipHint = document.getElementById('slipLockHint');
+
+      const updateCombo = (hit) => {
+        comboCount = hit ? (comboCount + 1) : 0;
+        if (!comboEl) return;
+        if (comboCount >= 2) {
+          comboEl.textContent = `🔥 連擊 x${comboCount}`;
+          comboEl.classList.remove('hidden');
+        } else {
+          comboEl.classList.add('hidden');
+        }
+      };
+
+      document.getElementById('btnExpandCharDone')?.addEventListener('click', () => {
+        charSec.classList.toggle('hidden');
+      });
+      document.getElementById('btnExpandMethodDone')?.addEventListener('click', () => {
+        methodSec.classList.toggle('hidden');
+      });
+
+      const renderCharTrack = () => {
+        charTrack.innerHTML = charTrials.map((_, i) => {
+          if (step1SolvedFlags[i]) {
+            return `<button type="button" data-jump-c="${i}" class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-black cursor-pointer">💥 印${i + 1}</button>`;
+          }
+          const active = i === charActiveIdx;
+          return `<button type="button" data-jump-c="${i}" class="px-2 py-0.5 rounded-full ${active ? 'bg-amber-500 text-white' : 'bg-amber-200/80 text-amber-900'} text-[11px] font-black cursor-pointer">🔒 印${i + 1}</button>`;
+        }).join('');
+        charTrack.querySelectorAll('[data-jump-c]').forEach(b => {
+          b.addEventListener('click', () => {
+            charActiveIdx = Number(b.dataset.jumpC);
+            renderCharActiveCard();
+          });
+        });
+      };
+
+      const renderCharActiveCard = () => {
+        renderCharTrack();
+        const ct = charTrials[charActiveIdx];
+        if (!ct) return;
+        const alreadySolved = step1SolvedFlags[charActiveIdx];
+
+        if (!alreadySolved && window.RaceClient && typeof window.RaceClient.setActiveQuestion === 'function') {
+          window.RaceClient.setActiveQuestion({
+            kind: 'char_seal',
+            badge: `第 ① 幕：古字破印（${charActiveIdx + 1}/${charTrials.length}）`,
+            quotes: [ct.sentence],
+            prompt: ct.prompt,
+            options: []
+          });
+        }
+
+        charStage.innerHTML = `
+          <div class="bg-white rounded-xl border border-amber-200 p-3.5 space-y-3 shadow-sm">
+            <p class="text-xs sm:text-sm font-black text-stone-800">${ct.prompt}</p>
+            <div class="flex flex-wrap items-center gap-1.5 leading-relaxed bg-amber-50/50 rounded-xl p-2.5 border border-amber-100" id="activeCharTiles"></div>
+            <p id="activeCharFeedback" class="${alreadySolved ? '' : 'hidden '}text-xs font-bold rounded-xl px-3 py-2 ${alreadySolved ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : ''}">
+              ${alreadySolved ? `✅ 破印成功！${ct.explain}` : ''}
+            </p>
+            <div id="activeCharNextRow" class="hidden flex justify-end">
+              <button id="btnNextCharSeal" type="button" class="px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow cursor-pointer">
+                ⚡ 繼續攻破下一印 →
+              </button>
+            </div>
+          </div>
+        `;
+
+        const tilesWrap = document.getElementById('activeCharTiles');
+        const fbEl = document.getElementById('activeCharFeedback');
+        const nextRow = document.getElementById('activeCharNextRow');
+        const nextSealBtn = document.getElementById('btnNextCharSeal');
+        let advanceTimer = null;
+
+        const goNextChar = () => {
+          if (advanceTimer) clearTimeout(advanceTimer);
+          const nextUnsolved = step1SolvedFlags.findIndex(v => !v);
+          if (nextUnsolved !== -1) {
+            charActiveIdx = nextUnsolved;
+            statusEl.textContent = `第 1 幕：古字破印（${step1SolvedFlags.filter(Boolean).length + 1} / ${charTrials.length}）`;
+            renderCharActiveCard();
+          } else {
+            step1AllSolved = true;
+            charSec.classList.add('hidden');
+            charCollapsed.classList.remove('hidden');
+            methodSec.classList.remove('opacity-60', 'pointer-events-none');
+            methodHint.textContent = '請選出每張語境卡最準確的「DSE 論證／文意印章」';
+            statusEl.textContent = `第 2 幕：論證拆招（1 / ${methodTrial.items.length}）`;
+            renderMethodActiveCard();
+          }
+        };
+        if (nextSealBtn) nextSealBtn.onclick = goNextChar;
+
+        Array.from(ct.sentence).forEach(ch => {
+          const isPunct = /[，。；：、！？「」『』（）\s]/.test(ch);
+          if (isPunct) {
+            const span = document.createElement('span');
+            span.className = 'font-serif-tc text-base sm:text-lg font-bold text-stone-400 px-0.5 select-none';
+            span.textContent = ch;
+            tilesWrap.appendChild(span);
+            return;
+          }
+          const isTarget = alreadySolved && ct.targets.includes(ch);
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = isTarget
+            ? 'w-9 h-9 rounded-xl border-2 border-emerald-600 bg-emerald-500 text-white font-serif-tc text-lg font-black shadow-md flex items-center justify-center'
+            : 'w-9 h-9 rounded-xl border-2 border-stone-300 bg-stone-50 hover:bg-amber-100 hover:border-amber-500 font-serif-tc text-lg font-black text-stone-900 transition cursor-pointer flex items-center justify-center';
+          tile.textContent = ch;
+          tile.addEventListener('click', () => {
+            if (step1SolvedFlags[charActiveIdx]) return;
+            if (ct.targets.includes(ch)) {
+              step1SolvedFlags[charActiveIdx] = true;
+              updateCombo(true);
+              tile.className = 'w-9 h-9 rounded-xl border-2 border-emerald-600 bg-emerald-500 text-white font-serif-tc text-lg font-black shadow-md flex items-center justify-center scale-105';
+              fbEl.textContent = `💥 破印成功！${ct.explain}`;
+              fbEl.className = 'text-xs font-bold rounded-xl px-3 py-2 bg-emerald-50 text-emerald-900 border border-emerald-200';
+              fbEl.classList.remove('hidden');
+              if (typeof sfx !== 'undefined') sfx.unlock();
+              renderCharTrack();
+
+              const hasMore = step1SolvedFlags.some(v => !v);
+              nextSealBtn.textContent = hasMore ? '⚡ 繼續攻破下一印 →' : '⚔️ 進入第 ② 幕：論證拆招 →';
+              nextRow.classList.remove('hidden');
+              advanceTimer = setTimeout(goNextChar, 900);
+            } else {
+              updateCombo(false);
+              applyTimePenalty(5);
+              tile.classList.add('border-rose-400', 'bg-rose-100', 'text-rose-700');
+              setTimeout(() => tile.classList.remove('border-rose-400', 'bg-rose-100', 'text-rose-700'), 420);
+              fbEl.textContent = `❌ 「${ch}」並非本印目標字詞（總計時 +5 秒），若須查閱可展開上方《勸學》原文下拉頁。`;
+              fbEl.className = 'text-xs font-bold rounded-xl px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200';
+              fbEl.classList.remove('hidden');
+              if (typeof sfx !== 'undefined') sfx.bump();
+            }
+          });
+          tilesWrap.appendChild(tile);
+        });
+      };
+
+      const renderMethodTrack = () => {
+        methodTrack.innerHTML = methodTrial.items.map((_, i) => {
+          if (step2SolvedFlags[i]) {
+            return `<button type="button" data-jump-m="${i}" class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-black cursor-pointer">✅ 招${i + 1}</button>`;
+          }
+          const active = i === methodActiveIdx;
+          return `<button type="button" data-jump-m="${i}" class="px-2 py-0.5 rounded-full ${active ? 'bg-sky-600 text-white' : 'bg-sky-200/80 text-sky-900'} text-[11px] font-black cursor-pointer">🎯 招${i + 1}</button>`;
+        }).join('');
+        methodTrack.querySelectorAll('[data-jump-m]').forEach(b => {
+          b.addEventListener('click', () => {
+            if (!step1AllSolved) return;
+            methodActiveIdx = Number(b.dataset.jumpM);
+            renderMethodActiveCard();
+          });
+        });
+      };
+
+      const renderMethodActiveCard = () => {
+        renderMethodTrack();
+        const item = methodTrial.items[methodActiveIdx];
+        if (!item) return;
+        const alreadySolved = step2SolvedFlags[methodActiveIdx];
+
+        methodStage.innerHTML = `
+          <div class="bg-white rounded-xl border border-sky-200 p-3.5 space-y-2.5 shadow-sm">
+            <p class="font-serif-tc text-sm sm:text-base font-bold text-stone-900">${methodActiveIdx + 1}. ${item.quote}</p>
+            <div class="flex flex-wrap gap-2" id="activeMethodOpts"></div>
+            <p id="activeMethodFb" class="${alreadySolved ? '' : 'hidden '}text-xs font-bold rounded-lg px-2.5 py-1.5 ${alreadySolved ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : ''}">
+              ${alreadySolved ? `✅ ${item.explain}` : ''}
+            </p>
+            <div id="activeMethodNextRow" class="hidden flex justify-end">
+              <button id="btnNextMethodCard" type="button" class="px-4 py-1.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white text-xs font-black shadow cursor-pointer">
+                🎯 進入下一招 →
+              </button>
+            </div>
+          </div>
+        `;
+
+        const row = document.getElementById('activeMethodOpts');
+        const fb = document.getElementById('activeMethodFb');
+        const nextRow = document.getElementById('activeMethodNextRow');
+        const nextBtnCard = document.getElementById('btnNextMethodCard');
+        let advanceTimer = null;
+
+        const goNextMethod = () => {
+          if (advanceTimer) clearTimeout(advanceTimer);
+          const nextUnsolved = step2SolvedFlags.findIndex(v => !v);
+          if (nextUnsolved !== -1) {
+            methodActiveIdx = nextUnsolved;
+            statusEl.textContent = `第 2 幕：論證拆招（${step2SolvedFlags.filter(Boolean).length + 1} / ${methodTrial.items.length}）`;
+            renderMethodActiveCard();
+          } else {
+            step2AllSolved = true;
+            methodSec.classList.add('hidden');
+            methodCollapsed.classList.remove('hidden');
+            if (slipPuzzle && slipSec) {
+              statusEl.textContent = '第 3 幕（終局）：開啟竹簡文字保險箱！';
+              slipSec.classList.remove('opacity-60', 'pointer-events-none');
+              if (slipHint) slipHint.textContent = '請依序點選碎片填入上方句子空格';
+              if (typeof window._broadcastSlipPuzzleQuestion === 'function') {
+                window._broadcastSlipPuzzleQuestion();
+              }
+            } else if (!fullyCleared) {
+              fullyCleared = true;
+              statusEl.textContent = wid === 5 ? '👑 試煉圓滿達成！' : '🏆 試煉完成！已解鎖下一關！';
+              statusEl.className = 'text-xs font-black text-emerald-700';
+              unlockClearRewardActions(wid, hasNextBtn);
+              if (typeof sfx !== 'undefined') sfx.victory();
+            }
+          }
+        };
+        if (nextBtnCard) nextBtnCard.onclick = goNextMethod;
+
+        const stampIcon = (opt) => {
+          if (opt.includes('比喻')) return '🎭 ';
+          if (opt.includes('類比')) return '🔗 ';
+          if (opt.includes('對比')) return '⚖️ ';
+          return '📌 ';
+        };
+
+        // 隨機排列選項，避免首粒固定正解
+        const opts = item.options.slice();
+        for (let i = opts.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [opts[i], opts[j]] = [opts[j], opts[i]];
+        }
+
+        if (!alreadySolved && window.RaceClient && typeof window.RaceClient.setActiveQuestion === 'function') {
+          window.RaceClient.setActiveQuestion({
+            kind: 'method_card',
+            badge: `第 ② 幕：論證拆招（${methodActiveIdx + 1}/${methodTrial.items.length}）`,
+            quotes: [item.quote],
+            prompt: '請選出此句最準確之《勸學》論證方法或文意印章：',
+            options: opts
+          });
+        }
+
+        opts.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const solvedMatch = alreadySolved && opt === item.answer;
+          btn.className = solvedMatch
+            ? 'px-3.5 py-2 rounded-2xl border-2 border-emerald-500 bg-emerald-500 text-white text-xs font-black shadow-sm text-left'
+            : 'px-3.5 py-2 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-sky-100 hover:border-sky-400 text-xs font-black text-slate-800 transition cursor-pointer text-left';
+          btn.textContent = `${stampIcon(opt)}${opt}`;
+          btn.addEventListener('click', () => {
+            if (!step1AllSolved || step2SolvedFlags[methodActiveIdx]) return;
+            if (opt === item.answer) {
+              step2SolvedFlags[methodActiveIdx] = true;
+              updateCombo(true);
+              btn.className = 'px-3.5 py-2 rounded-2xl border-2 border-emerald-500 bg-emerald-500 text-white text-xs font-black shadow-sm text-left';
+              fb.textContent = `✅ 拆招成功！${item.explain}`;
+              fb.className = 'text-xs font-bold rounded-lg px-2.5 py-1.5 bg-emerald-50 text-emerald-900 border border-emerald-200';
+              fb.classList.remove('hidden');
+              if (typeof sfx !== 'undefined') sfx.unlock();
+              renderMethodTrack();
+
+              const hasMore = step2SolvedFlags.some(v => !v);
+              nextBtnCard.textContent = hasMore ? '🎯 繼續拆解下一招 →' : '🔓 開啟第 ③ 幕：竹簡保險箱 →';
+              nextRow.classList.remove('hidden');
+              advanceTimer = setTimeout(goNextMethod, 900);
+            } else {
+              updateCombo(false);
+              applyTimePenalty(8);
+              btn.disabled = true;
+              btn.className = 'px-3.5 py-2 rounded-2xl border-2 border-rose-200 bg-rose-50 text-rose-400 text-xs font-bold line-through text-left';
+              fb.textContent = '❌ 此印章未符原文論證或文意（總計時 +8 秒），可展開上方《勸學》原文核對後再試。';
+              fb.className = 'text-xs font-bold rounded-lg px-2.5 py-1.5 bg-rose-50 text-rose-700 border border-rose-200';
+              fb.classList.remove('hidden');
+              if (typeof sfx !== 'undefined') sfx.bump();
+            }
+          });
+          row.appendChild(btn);
+        });
+      };
+
+      renderCharActiveCard();
+      renderMethodTrack();
+
+      // 第 ③ 步：竹簡碎片重組 Puzzle
+      if (slipPuzzle) {
+        const slotsWrap = document.getElementById('slipPuzzleSlots');
+        const poolWrap = document.getElementById('slipPuzzlePool');
+        const verifyBtn = document.getElementById('btnVerifySlipPuzzle');
+        const clearBtn = document.getElementById('btnClearSlipSlots');
+        const slipFb = document.getElementById('slipPuzzleFeedback');
+
+        const targetChunks = slipPuzzle.chunks.slice();
+        const extraDistractors = (slipPuzzle.distractors || []).slice(0, missingShardsCount);
+        const poolItems = [
+          ...targetChunks.map((t, i) => ({ uid: `t_${i}`, text: t, isDistractor: false })),
+          ...extraDistractors.map((t, i) => ({ uid: `d_${i}`, text: t, isDistractor: true }))
+        ];
+        for (let i = poolItems.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [poolItems[i], poolItems[j]] = [poolItems[j], poolItems[i]];
+        }
+
+        const slotValues = targetChunks.map(() => null);
+        window._broadcastSlipPuzzleQuestion = () => {
+          if (window.RaceClient && typeof window.RaceClient.setActiveQuestion === 'function') {
+            window.RaceClient.setActiveQuestion({
+              kind: 'slip_puzzle',
+              badge: '第 ③ 幕：竹簡拼句破陣',
+              quotes: [],
+              prompt: '請思考如何從下方竹簡碎片依序重組原句金言：',
+              options: poolItems.map(x => x.text)
+            });
+          }
+        };
+
+        const renderSlipPuzzleUI = () => {
+          slotsWrap.innerHTML = '';
+          slotValues.forEach((sv, sIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            if (sv) {
+              btn.className = sv.locked
+                ? 'px-2.5 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-500 text-white font-serif-tc text-xs sm:text-sm font-black shadow-sm text-center cursor-default'
+                : 'px-2.5 py-2.5 rounded-xl border-2 border-amber-400 bg-amber-100 hover:bg-amber-200 text-amber-950 font-serif-tc text-xs sm:text-sm font-black shadow-sm text-center cursor-pointer transition';
+              btn.textContent = sv.locked ? `✅ ${sv.text}` : `${sIdx + 1}. ${sv.text}`;
+              btn.addEventListener('click', () => {
+                if (!step2AllSolved || step3Solved || sv.locked) return;
+                slotValues[sIdx] = null;
+                renderSlipPuzzleUI();
+              });
+            } else {
+              btn.className = 'px-2.5 py-2.5 rounded-xl border-2 border-dashed border-emerald-300 bg-white/80 text-slate-400 text-xs font-black text-center';
+              btn.textContent = `第 ${sIdx + 1} 格（空）`;
+            }
+            slotsWrap.appendChild(btn);
+          });
+
+          const usedUids = new Set(slotValues.filter(Boolean).map(v => v.uid));
+          poolWrap.innerHTML = '';
+          poolItems.forEach(item => {
+            const isUsed = usedUids.has(item.uid);
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.disabled = isUsed;
+            chip.className = isUsed
+              ? 'px-3 py-1.5 rounded-full border-2 border-slate-200 bg-slate-100 text-slate-300 font-serif-tc text-xs sm:text-sm font-bold line-through'
+              : 'px-3 py-1.5 rounded-full border-2 border-amber-400 bg-amber-50 hover:bg-amber-200 text-amber-950 font-serif-tc text-xs sm:text-sm font-black shadow-sm cursor-pointer transition';
+            chip.textContent = `🎋 ${item.text}`;
+            chip.addEventListener('click', () => {
+              if (!step2AllSolved || step3Solved || isUsed) return;
+              const emptyIdx = slotValues.findIndex(v => !v);
+              if (emptyIdx === -1) return;
+              slotValues[emptyIdx] = { uid: item.uid, text: item.text, locked: false };
+              if (typeof sfx !== 'undefined' && typeof sfx.dexSelect === 'function') sfx.dexSelect();
+              renderSlipPuzzleUI();
+            });
+            poolWrap.appendChild(chip);
+          });
+        };
+
+        clearBtn.addEventListener('click', () => {
+          if (!step2AllSolved || step3Solved) return;
+          for (let i = 0; i < slotValues.length; i++) {
+            if (slotValues[i] && !slotValues[i].locked) slotValues[i] = null;
+          }
+          renderSlipPuzzleUI();
+        });
+
+        verifyBtn.addEventListener('click', () => {
+          if (!step2AllSolved || step3Solved) return;
+          if (slotValues.some(v => !v)) {
+            slipFb.textContent = '請先將竹簡文字碎片填入全部四個句位空格，再作驗證。';
+            slipFb.className = 'text-xs font-bold rounded-xl px-3 py-2 bg-amber-50 text-amber-900 border border-amber-300';
+            slipFb.classList.remove('hidden');
+            return;
+          }
+          let allCorrect = true;
+          for (let i = 0; i < targetChunks.length; i++) {
+            if (slotValues[i].text === targetChunks[i]) {
+              slotValues[i].locked = true;
+            } else {
+              allCorrect = false;
+              slotValues[i] = null;
+            }
+          }
+          renderSlipPuzzleUI();
+
+          if (allCorrect) {
+            step3Solved = true;
+            fullyCleared = true;
+            updateCombo(true);
+            slipFb.textContent = `✅ 保險箱解封！${slipPuzzle.explain}`;
+            slipFb.className = 'text-xs font-bold rounded-xl px-3 py-2 bg-emerald-50 text-emerald-900 border border-emerald-200';
+            slipFb.classList.remove('hidden');
+            if (slipSec && slipCollapsed) {
+              setTimeout(() => {
+                slipSec.classList.add('hidden');
+                slipCollapsed.classList.remove('hidden');
+              }, 700);
+            }
+            statusEl.textContent = wid === 5 ? '👑 三重終局圓滿達成！已揭曉本關圖鑑！' : '🏆 三重破陣完成！已解鎖下一關及本關圖鑑！';
+            statusEl.className = 'text-xs font-black text-emerald-700';
+            unlockClearRewardActions(wid, hasNextBtn);
+            if (typeof sfx !== 'undefined') sfx.victory();
+          } else {
+            updateCombo(false);
+            applyTimePenalty(8);
+            slipFb.textContent = '❌ 部分位置或選詞有誤（總計時 +8 秒），正確位置已鎖定為綠色，請重整其餘空位！';
+            slipFb.className = 'text-xs font-bold rounded-xl px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200';
+            slipFb.classList.remove('hidden');
+            if (typeof sfx !== 'undefined') sfx.bump();
+          }
+        });
+
+        renderSlipPuzzleUI();
+      }
+    }
+
+    function openWorldClearModal(worldId) {
+      const wid = worldId || (game ? game.worldId : 1);
+      const wList = (typeof METAPHORS !== 'undefined') ? METAPHORS.filter(m => m.world === wid) : [];
+      const gotCount = wList.filter(m => progress.unlockedMetaphors.has(m.id)).length;
+      const slipTotal = game ? game.slips.length : 3;
+      const slipCount = game ? game.slips.filter(s => s.collected).length : 0;
+      const isFlawless = game ? (game.mistakeCount || 0) === 0 : false;
+      const flawlessEl = document.getElementById('clearFlawlessBadge');
+      if (flawlessEl) flawlessEl.classList.toggle('hidden', !isFlawless);
+
+      document.getElementById('clearMetaphorLabel').textContent = `World ${wid} 收服靈物`;
+      document.getElementById('clearMetaphorStat').textContent = `${gotCount} / ${wList.length || 2}`;
+      document.getElementById('clearSlipStat').textContent = `${slipCount} / ${slipTotal} 🎋`;
+      const clearTimeEl = document.getElementById('clearTimeStat');
+      if (clearTimeEl) clearTimeEl.textContent = formatSpeedrunTime(getRunTotalSeconds());
+
+      const clearHeaderMeta = {
+        1: {
+          badge: '<span>🏆</span><span>WORLD 1 質變工坊・試煉結算</span>',
+          title: '知明而行無過矣！',
+          intro: '你已體驗本關物理質變機關，請藉下方附註釋之原文與論證要點完成最終試煉：',
+          nextText: '▶ 進入 World 2：借物奇境！'
+        },
+        2: {
+          badge: '<span>🏆</span><span>WORLD 2 借物奇境・試煉結算</span>',
+          title: '君子生非異也，善假於物也！',
+          intro: '你憑善於借助外物跨越重重天險，請重溫附註釋原文與核心結構：',
+          nextText: '▶ 進入 World 3：積累山海！'
+        },
+        3: {
+          badge: '<span>🏆</span><span>WORLD 3 積累山海・試煉結算</span>',
+          title: '積善成德，而神明自得，聖心備焉！',
+          intro: '你已實踐積土成山與聚水成淵之理，請藉附註釋原文重溫第三段前半論證：',
+          nextText: '▶ 進入 World 4：恆心試煉！'
+        },
+        4: {
+          badge: '<span>🏆</span><span>WORLD 4 恆心試煉・試煉結算</span>',
+          title: '駑馬十駕，功在不舍；鍥而不舍，金石可鏤！',
+          intro: '你已體會騏驥駑馬與朽木金石之正反對照，請查閱原文註釋並完成六重試煉：',
+          nextText: '▶ 進入壓軸 Boss 關：World 5 專一迷宮！'
+        },
+        5: {
+          badge: '<span>🏆</span><span>WORLD 5 專一迷宮・終極結算</span>',
+          title: '蚓無爪牙之利，下飲黃泉，用心一也！',
+          intro: '完成最後「原文逐字」及「論證與文意」雙重擊破（共 6 題），即可圓滿通關五大試煉：',
+          nextText: ''
+        }
+      };
+
+      const meta = clearHeaderMeta[wid] || clearHeaderMeta[1];
+      document.getElementById('clearWorldBadge').innerHTML = meta.badge;
+      document.getElementById('clearWorldTitle').textContent = meta.title;
+      document.getElementById('clearWorldIntro').textContent = meta.intro;
+
+      const nextBtn = document.getElementById('btnClearNextWorld');
+      if (wid === 5) {
+        nextBtn.classList.add('hidden');
+      } else {
+        clearNextWorldId = wid + 1;
+        nextBtn.textContent = meta.nextText;
+        nextBtn.classList.remove('hidden');
+      }
+
+      const pData = (typeof WORLD_PASSAGES !== 'undefined' && WORLD_PASSAGES[wid]) ? WORLD_PASSAGES[wid] : WORLD_PASSAGES[1];
+      const summaryBox = document.getElementById('clearSummaryBox');
+      const bulletList = (pData.structureSummary || [])
+        .map(line => `<li>${line}</li>`)
+        .join('');
+
+      summaryBox.innerHTML = `
+        <button id="btnToggleClearSummary" type="button" class="w-full px-4 py-3 flex items-center justify-between gap-2 bg-sky-100/80 hover:bg-sky-100 text-left transition cursor-pointer">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sky-900 text-xs sm:text-sm font-black">${pData.structureHeading || '📖 DSE 附註釋原文及結構總結'}</span>
+            <span class="text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">需要查閱原文時展開</span>
+          </div>
+          <span id="clearSummaryChevron" class="text-xs font-black text-sky-800 shrink-0">點擊展開 ▾</span>
+        </button>
+        <div id="clearSummaryDrawer" class="hidden p-4 pt-3 space-y-3 border-t border-sky-200">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-amber-800">👆 點擊畫底線字詞即可查閱粵音與 DSE 詞義</span>
+          </div>
+          <div id="clearSummaryPassageBody" class="rounded-2xl bg-white border border-sky-200 p-3.5 sm:p-4 font-serif-tc text-base sm:text-lg font-bold text-slate-900 leading-[2.1] tracking-wide shadow-inner"></div>
+          <div id="clearSummaryGlossCard" class="rounded-xl bg-amber-50/90 border border-amber-300 p-3 text-slate-800"></div>
+          ${bulletList ? `<ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-5 font-bold pt-1">${bulletList}</ul>` : ''}
+        </div>
+      `;
+
+      const toggleSummaryBtn = document.getElementById('btnToggleClearSummary');
+      const summaryDrawer = document.getElementById('clearSummaryDrawer');
+      const summaryChevron = document.getElementById('clearSummaryChevron');
+      if (toggleSummaryBtn && summaryDrawer && summaryChevron) {
+        toggleSummaryBtn.addEventListener('click', () => {
+          const isNowHidden = summaryDrawer.classList.toggle('hidden');
+          summaryChevron.textContent = isNowHidden ? '點擊展開 ▾' : '收合原文 ▴';
+        });
+      }
+
+      renderInteractivePassage(
+        document.getElementById('clearSummaryPassageBody'),
+        document.getElementById('clearSummaryGlossCard'),
+        pData,
+        { showClue: false, autoSelectFirst: true }
+      );
+      if (game) game.pendingMicroTrial = null;
+      // 破關前先隱藏圖鑑，待完成三重試煉後才於結算卡隆重登場！
+      const dexBox = document.getElementById('clearWorldDexBox');
+      if (dexBox) dexBox.classList.add('hidden');
+      renderClearQuiz(wid, wid < 5);
+      document.getElementById('worldClearModal').classList.remove('hidden');
+    }
+
+    function resetCurrentZone() {
+      if (!game) return;
+      game.pendingMicroTrial = null;
+      game.mistakeCount = (game.mistakeCount || 0) + 1;
+      const zones = game.zones || [];
+      const zInfo = zones.find(z => z.id === game.currentZone) || zones[0];
+      if (!zInfo) return;
+      const p = game.player;
+      p.x = zInfo.spawnX;
+      p.y = GROUND_Y - p.h - 4;
+      p.vx = 0;
+      p.vy = 0;
+      if (typeof game.onTeacherTeleport === 'function') game.onTeacherTeleport(game.currentZone);
+      updateHudDisplay();
+    }
+
+    function teacherTeleportZone(zoneNum) {
+      if (currentScreen !== 'game' || !game) startWorld(1);
+      if (!game) return;
+      game.pendingMicroTrial = null;
+      const zones = game.zones || [];
+      const zInfo = zones.find(z => z.id === zoneNum);
+      if (!zInfo) return;
+      const p = game.player;
+      p.x = zInfo.spawnX;
+      p.y = GROUND_Y - p.h - 4;
+      p.vx = 0;
+      p.vy = 0;
+      if (typeof game.onTeacherTeleport === 'function') game.onTeacherTeleport(zoneNum);
+      game.currentZone = zoneNum;
+      if (typeof viewWidth !== 'undefined') game.cameraX = Math.max(0, p.x - viewWidth * 0.35);
+      updateHudDisplay();
+    }
+
+    function openDex(focusId) {
+      if (focusId) selectedMetaphorId = focusId;
+      document.getElementById('compendiumModal').classList.remove('hidden');
+      renderPokedex();
+    }
+
+    function closeDex() {
+      document.getElementById('compendiumModal').classList.add('hidden');
+    }
+
+    function renderPokedex() {
+      if (typeof METAPHORS === 'undefined') return;
+      const list = getFilteredMetaphors();
+      const grid = document.getElementById('dexListGrid');
+      const panel = document.getElementById('dexDetailPanel');
+      grid.innerHTML = '';
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-2 bg-white/85 border border-stone-300 rounded-2xl p-6 text-center text-sm text-stone-600 my-auto">
+            此「篇章 × 論證手法」組合暫無靈物，請切換其他篩選條件。
+          </div>`;
+        if (panel) {
+          panel.innerHTML = `
+            <div class="h-full flex items-center justify-center text-center text-stone-500 text-sm p-6">
+              請嘗試揀選「全部手法」或切換其他篇章查看靈物卡片。
+            </div>`;
+        }
+        return;
+      }
+
+      if (!list.some(m => m.id === selectedMetaphorId)) {
+        selectedMetaphorId = list[0].id;
+      }
+
+      list.forEach(m => {
+        const unlocked = progress.unlockedMetaphors.has(m.id);
+        const active = m.id === selectedMetaphorId;
+        const btn = document.createElement('button');
+        btn.className = `text-left p-3 rounded-2xl border-2 transition flex flex-col justify-between gap-1.5 cursor-pointer ${
+          active
+            ? 'bg-gradient-to-br from-amber-100 to-yellow-50 border-amber-400 shadow-md'
+            : unlocked
+              ? 'bg-white border-sky-200 hover:border-sky-400 shadow-sm'
+              : 'bg-slate-100/80 border-slate-200 opacity-85 hover:opacity-100'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full text-[11px] font-black">
+            <span class="text-sky-700">#${String(m.id).padStart(2, '0')} • W${m.world}</span>
+            <span class="${unlocked ? 'text-emerald-600' : 'text-slate-400'}">${unlocked ? '● 已收服' : '○ 未解鎖'}</span>
+          </div>
+          <div class="font-black text-sm sm:text-base text-slate-900 truncate">
+            ${unlocked ? m.dexName : '？？？'}
+          </div>
+          <div class="text-xs text-slate-500 font-bold truncate">${m.shortTitle}</div>
+        `;
+        btn.addEventListener('click', () => {
+          selectedMetaphorId = m.id;
+          if (typeof sfx !== 'undefined' && typeof sfx.dexSelect === 'function') sfx.dexSelect();
+          renderPokedex();
+        });
+        grid.appendChild(btn);
+      });
+
+      const currentM = list.find(m => m.id === selectedMetaphorId) || list[0];
+      if (currentM) renderDexDetail(currentM);
+    }
+
+        function renderDexDetail(m) {
+      const panel = document.getElementById('dexDetailPanel');
+      if (!panel || !m) return;
+      const unlocked = progress.unlockedMetaphors.has(m.id);
+
+      // 若已載入新版 metaphors.js 的 Pokémon 全息大閃卡渲染器，直接渲染整張閃卡！
+      if (typeof renderPokemonHoloCardHTML === 'function') {
+        if (unlocked) {
+          panel.innerHTML = renderPokemonHoloCardHTML(m, true);
+        } else {
+          // 未解鎖狀態：保留黑影剪影＋原文線索，激發學生去探索解鎖！
+          const silhouetteArt = (typeof getMetaphorSVG === 'function') ? getMetaphorSVG(m.id) : '';
+          panel.innerHTML = `
+            <div class="pkmn-tcg-card opacity-90 select-none">
+              <div class="pkmn-tcg-body bg-gradient-to-br from-sky-100 via-white to-sky-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-black">No.${String(m.id).padStart(2, '0')}</span>
+                    <h3 class="text-xl font-black text-slate-800">神秘未解鎖靈物</h3>
+                  </div>
+                  <span class="text-xs font-black text-sky-700">HP ???</span>
+                </div>
+
+                <div class="pkmn-art-window">
+                  <div class="h-36 sm:h-40 w-full rounded-xl overflow-hidden bg-gradient-to-br from-sky-900 to-indigo-950 flex items-center justify-center relative">
+                    <div class="w-48 h-36 brightness-0 invert opacity-20 pointer-events-none">${silhouetteArt}</div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-amber-300">
+                      <span class="text-3xl mb-1">❓</span>
+                      <span class="text-xs font-black tracking-widest bg-sky-950/80 px-3 py-0.5 rounded-full border border-amber-300/60">World ${m.world} 封印中</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-sky-50 text-slate-900 p-3 border-2 border-sky-200">
+                  <div class="text-[10px] font-black text-sky-700 tracking-wider mb-1">《勸學》原文線索</div>
+                  <p class="font-serif-tc text-base font-black leading-relaxed">「${m.quote}」</p>
+                </div>
+
+                <div class="rounded-xl bg-white/90 p-3 border border-sky-200 text-xs text-slate-600 font-bold leading-relaxed">
+                  尚未收服此靈物！前往 <strong class="text-amber-700">World ${m.world}</strong> 探索並觸發機關，即可解除封印並獲得完整 DSE 燙金全息閃卡！
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        return;
+      }
+    }
+
+
+    function updateMuteButtonUI() {
+      const btn = document.getElementById('btnToggleMute');
+      if (!btn || typeof sfx === 'undefined') return;
+      btn.innerHTML = sfx.muted
+        ? '🔇 <span class="hidden sm:inline">靜音</span>'
+        : '🔊 <span class="hidden sm:inline">音效</span>';
+      btn.classList.toggle('opacity-75', !!sfx.muted);
+    }
+
+    function toggleTeacherPanelVisibility(forceShow) {
+      const panel = document.getElementById('teacherPanel');
+      if (!panel) return;
+      if (typeof forceShow === 'boolean') panel.classList.toggle('hidden', !forceShow);
+      else panel.classList.toggle('hidden');
+      if (currentScreen === 'game' && typeof resizeCanvas === 'function') setTimeout(resizeCanvas, 20);
+    }
+
+    window.unlockTeacherDemoMode = function () {
+      teacherUnlocked = true;
+      const tBtn = document.getElementById('btnToggleTeacher');
+      const hint = document.getElementById('footerStudentHint');
+      if (tBtn) tBtn.classList.remove('hidden');
+      if (hint) hint.classList.add('hidden');
+      toggleTeacherPanelVisibility(true);
+      if (typeof window.refreshTitleWorldPills === 'function') window.refreshTitleWorldPills();
+      showToast('🎓 已開啟教師示範模式', '已解鎖全部 1–5 關傳送、免試放行及全圖鑑講解');
+    };
+
+    function bindUiEvents() {
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const pm = document.getElementById('passageModal');
+          if (pm && !pm.classList.contains('hidden')) closePassageModal();
+        }
+      });
+      document.getElementById('btnOpenPassage').addEventListener('click', () => openPassageModal());
+      document.getElementById('btnClosePassage').addEventListener('click', closePassageModal);
+      document.getElementById('btnClearCheckPassage').addEventListener('click', () => openPassageModal());
+      document.getElementById('btnToggleTranslation').addEventListener('click', () => {
+        const transEl = document.getElementById('passageTranslation');
+        const transBtn = document.getElementById('btnToggleTranslation');
+        const willShow = transEl.classList.contains('hidden');
+        transEl.classList.toggle('hidden', !willShow);
+        transBtn.textContent = willShow ? '收起語譯' : '顯示語譯';
+      });
+
+      document.getElementById('btnBackMap').addEventListener('click', returnToMap);
+      document.getElementById('btnOpenCompendium').addEventListener('click', () => openDex());
+      document.getElementById('btnCloseCompendium').addEventListener('click', closeDex);
+      document.getElementById('btnResetZone').addEventListener('click', resetCurrentZone);
+
+      document.getElementById('btnToggleMute').addEventListener('click', () => {
+        if (typeof sfx !== 'undefined') {
+          sfx.muted = !sfx.muted;
+          if (!sfx.muted) sfx.dexSelect();
+          updateMuteButtonUI();
+        }
+      });
+      updateMuteButtonUI();
+
+      document.getElementById('btnSecretTeacherSeal').addEventListener('click', () => {
+        if (teacherUnlocked) {
+          toggleTeacherPanelVisibility();
+          return;
+        }
+        sealClickCount++;
+        if (sealClickResetTimer) clearTimeout(sealClickResetTimer);
+        sealClickResetTimer = setTimeout(() => { sealClickCount = 0; }, 2200);
+        if (sealClickCount >= 5) {
+          sealClickCount = 0;
+          window.unlockTeacherDemoMode();
+        }
+      });
+
+      document.getElementById('btnToggleTouchPad').addEventListener('click', () => {
+        showTouchPad = !showTouchPad;
+        applyTouchPadVisibility();
+      });
+
+      document.querySelectorAll('.wf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          worldFilter = btn.dataset.wf;
+          document.querySelectorAll('.wf-btn').forEach(b => {
+            b.className = 'wf-btn px-3 py-1 rounded-full font-bold bg-white text-slate-700 border border-sky-200 hover:bg-sky-100 cursor-pointer';
+          });
+          btn.className = 'wf-btn px-3 py-1 rounded-full font-black bg-amber-400 text-amber-950 border-2 border-white shadow cursor-pointer';
+          renderPokedex();
+        });
+      });
+
+      document.querySelectorAll('.mf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          methodFilter = btn.dataset.mf;
+          document.querySelectorAll('.mf-btn').forEach(b => {
+            b.className = 'mf-btn px-3 py-1 rounded-full font-bold bg-white text-slate-700 border border-sky-200 hover:bg-sky-100 cursor-pointer';
+          });
+          btn.className = 'mf-btn px-3 py-1 rounded-full font-black bg-sky-500 text-white border-2 border-white shadow cursor-pointer';
+          renderPokedex();
+        });
+      });
+
+      document.getElementById('btnClearNextWorld').addEventListener('click', () => {
+        document.getElementById('worldClearModal').classList.add('hidden');
+        startWorld(clearNextWorldId);
+      });
+      document.getElementById('btnClearOpenCompendium').addEventListener('click', () => {
+        document.getElementById('worldClearModal').classList.add('hidden');
+        openDex();
+      });
+      document.getElementById('btnReplayWorld1').addEventListener('click', () => {
+        document.getElementById('worldClearModal').classList.add('hidden');
+        startWorld(game ? game.worldId : 1);
+      });
+      document.getElementById('btnClearToMap').addEventListener('click', () => {
+        document.getElementById('worldClearModal').classList.add('hidden');
+        returnToMap();
+      });
+
+      document.getElementById('btnToggleTeacher').addEventListener('click', () => toggleTeacherPanelVisibility());
+      document.getElementById('btnCloseTeacher').addEventListener('click', () => toggleTeacherPanelVisibility(false));
+      renderTeacherZoneButtons(1);
+
+      document.getElementById('btnUnlockAll').addEventListener('click', () => {
+        if (typeof METAPHORS !== 'undefined') METAPHORS.forEach(m => progress.unlockedMetaphors.add(m.id));
+        saveProgress();
+        updateCompendiumCounts();
+        renderPokedex();
+        showToast('✨ 教師模式：已解鎖全部 20 個靈物！', '可隨時打開靈物圖鑑進行課堂講解');
+      });
+
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        progress.unlockedMetaphors.clear();
+        for (let i = 1; i <= 5; i++) {
+          progress[`world${i}Cleared`] = false;
+          progress.bestSlipsByWorld[i] = 0;
+          if (progress.flawlessWorlds) progress.flawlessWorlds[i] = false;
+          if (progress.bestTimesByWorld) progress.bestTimesByWorld[i] = null;
+          if (progress.medalsByWorld) progress.medalsByWorld[i] = null;
+        }
+        progress.bestSlips = 0;
+        saveProgress();
+        updateCompendiumCounts();
+        renderPokedex();
+        if (typeof window.refreshTitleWorldPills === 'function') window.refreshTitleWorldPills();
+        showToast('已重置全部進度', '所有靈物圖鑑已恢復成神秘剪影狀態');
+      });
+    }
+
+    let lastFrameTime = performance.now();
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (currentScreen === 'host_arena' && window.HostArena && window.HostArena.isActive()) {
+        window.HostArena.renderFrame(dt);
+      }
+
+      if (currentScreen === 'game' && typeof game !== 'undefined' && game) {
+        if (!game.runFinished) {
+          const compOpen = !document.getElementById('compendiumModal')?.classList.contains('hidden');
+          const owModal = document.getElementById('nintendoOverworldModal');
+          const owOpen = owModal ? !owModal.classList.contains('hidden') : false;
+          const racePaused = window.RaceClient && window.RaceClient.isCountdownLocked();
+          if (!compOpen && !owOpen && !racePaused) {
+            game.runElapsed = (game.runElapsed || 0) + dt;
+            const totalStr = formatSpeedrunTime(getRunTotalSeconds());
+            const hudT = document.getElementById('hudTimerText');
+            if (hudT) hudT.textContent = totalStr;
+            const clearOpen = !document.getElementById('worldClearModal')?.classList.contains('hidden');
+            if (clearOpen) {
+              const clearT = document.getElementById('clearTimeStat');
+              if (clearT) {
+                clearT.textContent = game.penaltySeconds > 0 ? `${totalStr} (+${game.penaltySeconds}s)` : totalStr;
+              }
+            }
+          }
+        }
+        if (typeof updateSimulation === 'function' && !isModalOpen()) {
+          updateSimulation(dt);
+          if (game.pendingMicroTrial) {
+            game.pendingMicroTrial.timer -= dt;
+            if (game.pendingMicroTrial.timer <= 0) {
+              const pm = game.pendingMicroTrial;
+              game.pendingMicroTrial = null;
+              triggerZoneMicroTrial(pm.key, pm.onComplete);
+            }
+          }
+        }
+        if (window.RaceClient) window.RaceClient.tickSync(dt);
+        if (typeof renderGame === 'function') renderGame();
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    function bootApp() {
+      loadProgress();
+      bindUiEvents();
+      if (typeof bindInputEvents === 'function') bindInputEvents();
+      updateCompendiumCounts();
+      renderWorldMap();
+      window.addEventListener('resize', () => {
+        if (currentScreen === 'game' && typeof resizeCanvas === 'function') resizeCanvas();
+        if (currentScreen === 'host_arena' && window.HostArena) window.HostArena.resize();
+      });
+      requestAnimationFrame(mainLoop);
+    }
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') bootApp();
+    else window.addEventListener('DOMContentLoaded', bootApp);
+  </script>
+</body>
+</html>
